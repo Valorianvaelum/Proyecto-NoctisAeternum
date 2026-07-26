@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Resumen | Noctis{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Centro de operaciones</span><h1>Resumen del negocio</h1><p>Prioridades operativas, comerciales y de inventario.</p></div>
+  <a class="btn btn-primary" href="{% url 'noctis:solicitudes_create' %}"><i class="bi bi-plus-lg"></i> Nueva solicitud</a>
+</header>
+
+<section class="metric-grid" aria-label="Indicadores principales">
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:ordenes_list' %}"><span class="metric-icon"><i class="bi bi-tools"></i></span><small>OT activas</small><strong>{{ ordenes_pendientes }}</strong></a>
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:solicitudes_list' %}"><span class="metric-icon"><i class="bi bi-inbox"></i></span><small>Solicitudes abiertas</small><strong>{{ solicitudes_pendientes }}</strong></a>
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:facturas_list' %}"><span class="metric-icon"><i class="bi bi-receipt"></i></span><small>Facturas pendientes</small><strong>{{ facturas_pendientes }}</strong></a>
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:productos_list' %}"><span class="metric-icon"><i class="bi bi-exclamation-triangle"></i></span><small>Alertas de stock</small><strong>{{ alertas_stock }}</strong></a>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="surface h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3"><div><span class="eyebrow">Actividad</span><h2 class="h4 mt-1 mb-0">Novedades recientes</h2></div></div>
+      <div class="list-group list-group-flush">
+        {% for n in notificaciones|slice:":8" %}
+        <div class="list-group-item px-0 py-3 border-color-light d-flex gap-3 align-items-start">
+          <span class="metric-icon mb-0 flex-shrink-0"><i class="bi {% if n.tipo == 'orden' %}bi-tools{% elif n.tipo == 'factura' %}bi-receipt{% else %}bi-inbox{% endif %}"></i></span>
+          <div class="flex-grow-1"><strong class="d-block">{{ n.mensaje }}</strong><small class="text-muted">{{ n.fecha_str }}</small></div>
+        </div>
+        {% empty %}<div class="empty-state">No hay actividad reciente para mostrar.</div>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <section class="surface h-100"><span class="eyebrow">Accesos rápidos</span><h2 class="h4 mt-1 mb-4">Tareas frecuentes</h2>
+      <div class="d-grid gap-2">
+        <a class="btn btn-outline-primary text-start" href="{% url 'noctis:ordenes_create' %}"><i class="bi bi-tools me-2"></i>Nueva orden de trabajo</a>
+        <a class="btn btn-outline-primary text-start" href="{% url 'noctis:presupuesto_create_dinamico' %}"><i class="bi bi-file-earmark-text me-2"></i>Crear presupuesto</a>
+        <a class="btn btn-outline-primary text-start" href="{% url 'noctis:venta_directa' %}"><i class="bi bi-cart me-2"></i>Registrar venta</a>
+        <a class="btn btn-outline-primary text-start" href="{% url 'noctis:insumo_list' %}"><i class="bi bi-boxes me-2"></i>Revisar inventario</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

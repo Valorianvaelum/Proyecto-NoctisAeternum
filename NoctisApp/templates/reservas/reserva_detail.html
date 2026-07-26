@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}Reserva #{{ reserva.pk }} | Noctis{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <p class="text-uppercase text-muted small fw-semibold mb-1">Reservas</p>
+    <h1 class="h3 mb-0">Reserva #{{ reserva.pk }}</h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'noctis:reservas_list' %}">Volver</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Estado</dt>
+          <dd class="col-sm-8">{{ reserva.get_estado_display }}</dd>
+          <dt class="col-sm-4">Cliente</dt>
+          <dd class="col-sm-8">
+            {{ reserva.cliente_apellido_snapshot }}, {{ reserva.cliente_nombre_snapshot }}
+            · DNI {{ reserva.cliente_dni_snapshot }}
+          </dd>
+          <dt class="col-sm-4">Descripción reservada</dt>
+          <dd class="col-sm-8">{{ reserva.producto_nombre_snapshot }}</dd>
+          <dt class="col-sm-4">Producto asociado</dt>
+          <dd class="col-sm-8">
+            {% if reserva.producto %}
+              <span class="fw-semibold">{{ reserva.producto.nombre }}</span>
+              {% if reserva.producto.activo %}
+                <span class="badge text-bg-success ms-1">Activo</span>
+              {% else %}
+                <span class="badge text-bg-danger ms-1">Inactivo</span>
+              {% endif %}
+              <div class="small text-muted mt-1">
+                Stock físico: {{ reserva.producto.stock }}
+                · Disponible: {{ producto_asociado_disponible }}
+              </div>
+            {% else %}
+              <span class="text-muted">Pendiente de recepción y asociación</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4">Origen</dt>
+          <dd class="col-sm-8">{{ reserva.get_origen_display }}</dd>
+          <dt class="col-sm-4">Cantidad</dt>
+          <dd class="col-sm-8">{{ reserva.cantidad }}</dd>
+          <dt class="col-sm-4">Precio referencia</dt>
+          <dd class="col-sm-8">${{ reserva.precio_referencia|floatformat:2 }}</dd>
+          <dt class="col-sm-4">Total estimado</dt>
+          <dd class="col-sm-8 fw-bold">${{ reserva.total_estimado|floatformat:2 }}</dd>
+          <dt class="col-sm-4">Fecha límite</dt>
+          <dd class="col-sm-8">{{ reserva.fecha_limite|date:"d/m/Y" }}</dd>
+          <dt class="col-sm-4">Observaciones</dt>
+          <dd class="col-sm-8">{{ reserva.observaciones|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if reserva.sena %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Seña registrada</h2>
+          <p class="mb-1">
+            {{ reserva.sena.medio }} · ${{ reserva.sena.monto|floatformat:2 }}
+            · <span class="fw-semibold">{{ reserva.sena.get_resolucion_display }}</span>
+          </p>
+          {% if reserva.sena.referencia %}
+            <p class="small text-muted mb-1">Referencia original: {{ reserva.sena.referencia }}</p>
+          {% endif %}
+          {% if reserva.sena.medio == "Tarjeta" %}
+            <p class="small text-muted mb-0">
+              {{ reserva.sena.get_tipo_tarjeta_display }}
+              · {{ reserva.sena.get_banco_emisor_display }}
+              · {{ reserva.sena.get_marca_tarjeta_display }}
+              · {{ reserva.sena.cuotas }} cuota(s)
+            </p>
+          {% endif %}
+          {% if reserva.sena.resolucion == "PENDIENTE" and reserva.estado == "CANCELADA" or reserva.sena.resolucion == "PENDIENTE" and reserva.estado == "VENCIDA" %}
+            <div class="alert alert-warning py-2 mt-3 mb-2">Seña pendiente de resolución</div>
+          {% endif %}
+          {% if reserva.sena.fecha_resolucion %}
+            <p class="small text-muted mb-1">
+              Fecha de resolución: {{ reserva.sena.fecha_resolucion|date:"d/m/Y H:i" }}
+              {% if reserva.sena.resuelto_por %}
+                · Usuario: {{ reserva.sena.resuelto_por.username }}
+              {% endif %}
+            </p>
+          {% endif %}
+          {% if reserva.sena.resolucion == "DEVUELTA" %}
+            <p class="small mb-1">
+              Devuelto: ${{ reserva.sena.importe_devuelto|floatformat:2 }}
+              · {{ reserva.sena.get_medio_devolucion_display }}
+            </p>
+            {% if reserva.sena.referencia_devolucion %}
+              <p class="small text-muted mb-1">
+                Referencia de devolución: {{ reserva.sena.referencia_devolucion }}
+              </p>
+            {% endif %}
+          {% endif %}
+          {% if reserva.sena.motivo_resolucion %}
+            <p class="small text-muted mb-0">
+              Observación: {{ reserva.sena.motivo_resolucion }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if reserva.factura_resultante %}
+      <a class="btn btn-success" href="{% url 'noctis:facturas_detail' reserva.factura_resultante.pk %}">
+        Ver factura resultante
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {% if puede_asociar_producto %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Asociar producto recibido</h2>
+          <p class="small text-muted">
+            Seleccione un producto activo con disponibilidad suficiente. Esta acción no descuenta ni compromete stock.
+          </p>
+          <form method="post" action="{% url 'noctis:reservas_asociar_producto' reserva.pk %}">
+            {% csrf_token %}
+            {% if asociacion_form.non_field_errors %}
+              <div class="alert alert-danger py-2">{{ asociacion_form.non_field_errors }}</div>
+            {% endif %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ asociacion_form.producto.id_for_label }}">
+                Producto recibido
+              </label>
+              {{ asociacion_form.producto }}
+              {% for error in asociacion_form.producto.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <button class="btn btn-outline-primary w-100" type="submit">
+              Asociar producto recibido
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if reserva.activa %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Convertir en venta</h2>
+          <p class="small text-muted">
+            La seña se imputará al total y el saldo se cobrará con un único medio.
+          </p>
+          {% if conversion_form.non_field_errors %}
+            <div class="alert alert-danger py-2">{{ conversion_form.non_field_errors }}</div>
+          {% endif %}
+
+          {% if producto_listo_conversion %}
+            <form method="post" action="{% url 'noctis:reservas_convertir' reserva.pk %}">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">Medio para el saldo</label>
+                {{ conversion_form.medio_saldo }}
+                {% for error in conversion_form.medio_saldo.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Referencia</label>
+                {{ conversion_form.referencia_saldo }}
+              </div>
+              <div id="conversion-tarjeta" class="d-none">
+                <div class="mb-2"><label class="form-label">Tipo</label>{{ conversion_form.tipo_tarjeta }}</div>
+                <div class="mb-2"><label class="form-label">Banco</label>{{ conversion_form.banco_emisor }}</div>
+                <div class="mb-2"><label class="form-label">Marca</label>{{ conversion_form.marca_tarjeta }}</div>
+                <div class="mb-2"><label class="form-label">Cuotas</label>{{ conversion_form.cuotas }}</div>
+                <div class="mb-3"><label class="form-label">Recargo (%)</label>{{ conversion_form.porcentaje_recargo }}</div>
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Convertir en venta</button>
+            </form>
+          {% elif not reserva.producto %}
+            <div class="alert alert-warning mb-0">
+              Asocie un producto recibido antes de convertir esta reserva.
+            </div>
+          {% elif not reserva.producto.activo %}
+            <div class="alert alert-warning mb-0">
+              El producto asociado está inactivo y no puede utilizarse para convertir la reserva.
+            </div>
+          {% else %}
+            <div class="alert alert-warning mb-0">
+              El producto asociado no tiene disponibilidad suficiente para convertir la reserva.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if reserva.activa and user.is_staff or reserva.activa and rol_usuario == "Administrador" or reserva.activa and rol_usuario == "Encargado" %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Cancelar reserva</h2>
+          <form method="post" action="{% url 'noctis:reservas_cancelar' reserva.pk %}" data-resolucion-sena-form>
+            {% csrf_token %}
+            {% if cancelacion_form.non_field_errors %}
+              <div class="alert alert-danger py-2">{{ cancelacion_form.non_field_errors }}</div>
+            {% endif %}
+            <label class="form-label" for="{{ cancelacion_form.motivo.id_for_label }}">
+              Motivo de cancelación
+            </label>
+            {{ cancelacion_form.motivo }}
+            {% for error in cancelacion_form.motivo.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+            {% if reserva.sena %}
+              <hr>
+              <div class="mb-3">
+                <label class="form-label" for="{{ cancelacion_form.resolucion_sena.id_for_label }}">
+                  Resolución de la seña
+                </label>
+                {{ cancelacion_form.resolucion_sena }}
+                {% for error in cancelacion_form.resolucion_sena.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div data-campos-devolucion>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ cancelacion_form.importe_devuelto.id_for_label }}">
+                    Importe devuelto
+                  </label>
+                  {{ cancelacion_form.importe_devuelto }}
+                  {% for error in cancelacion_form.importe_devuelto.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ cancelacion_form.medio_devolucion.id_for_label }}">
+                    Medio de devolución
+                  </label>
+                  {{ cancelacion_form.medio_devolucion }}
+                  {% for error in cancelacion_form.medio_devolucion.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ cancelacion_form.referencia_devolucion.id_for_label }}">
+                    Referencia
+                  </label>
+                  {{ cancelacion_form.referencia_devolucion }}
+                  {% for error in cancelacion_form.referencia_devolucion.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="{{ cancelacion_form.motivo_resolucion.id_for_label }}">
+                  Motivo u observación financiera
+                </label>
+                {{ cancelacion_form.motivo_resolucion }}
+                {% for error in cancelacion_form.motivo_resolucion.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <button class="btn btn-outline-danger w-100 mt-3" type="submit">
+              Cancelar reserva
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if puede_resolver_sena %}
+      {% if user.is_staff or rol_usuario == "Administrador" or rol_usuario == "Encargado" %}
+        <div class="card border-0 shadow-sm mt-4">
+          <div class="card-body">
+            <h2 class="h6 fw-bold">Resolver seña pendiente</h2>
+            <form method="post" action="{% url 'noctis:reservas_resolver_sena' reserva.pk %}" data-resolucion-sena-form>
+              {% csrf_token %}
+              {% if resolucion_sena_form.non_field_errors %}
+                <div class="alert alert-danger py-2">{{ resolucion_sena_form.non_field_errors }}</div>
+              {% endif %}
+              <div class="mb-3">
+                <label class="form-label" for="{{ resolucion_sena_form.resolucion_sena.id_for_label }}">
+                  Resolución
+                </label>
+                {{ resolucion_sena_form.resolucion_sena }}
+                {% for error in resolucion_sena_form.resolucion_sena.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div data-campos-devolucion>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ resolucion_sena_form.importe_devuelto.id_for_label }}">
+                    Importe devuelto
+                  </label>
+                  {{ resolucion_sena_form.importe_devuelto }}
+                  {% for error in resolucion_sena_form.importe_devuelto.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ resolucion_sena_form.medio_devolucion.id_for_label }}">
+                    Medio de devolución
+                  </label>
+                  {{ resolucion_sena_form.medio_devolucion }}
+                  {% for error in resolucion_sena_form.medio_devolucion.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ resolucion_sena_form.referencia_devolucion.id_for_label }}">
+                    Referencia
+                  </label>
+                  {{ resolucion_sena_form.referencia_devolucion }}
+                  {% for error in resolucion_sena_form.referencia_devolucion.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="{{ resolucion_sena_form.motivo_resolucion.id_for_label }}">
+                  Motivo u observación
+                </label>
+                {{ resolucion_sena_form.motivo_resolucion }}
+                {% for error in resolucion_sena_form.motivo_resolucion.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-outline-primary w-100" type="submit">
+                Registrar resolución
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const medio = document.getElementById('id_medio_saldo');
+  const tarjeta = document.getElementById('conversion-tarjeta');
+  if (medio && tarjeta) {
+    const actualizar = () => {
+      const visible = medio.value === 'Tarjeta';
+      tarjeta.classList.toggle('d-none', !visible);
+      tarjeta.querySelectorAll('input,select').forEach(campo => {
+        campo.disabled = !visible;
+      });
+    };
+    medio.addEventListener('change', actualizar);
+    actualizar();
+  }
+
+  document.querySelectorAll('[data-resolucion-sena-form]').forEach(formulario => {
+    const resolucion = formulario.querySelector('[name="resolucion_sena"]');
+    const camposDevolucion = formulario.querySelector('[data-campos-devolucion]');
+    if (!resolucion || !camposDevolucion) return;
+    const actualizarResolucion = () => {
+      const devolver = resolucion.value === 'DEVUELTA';
+      camposDevolucion.classList.toggle('d-none', !devolver);
+      camposDevolucion.querySelectorAll('input,select').forEach(campo => {
+        campo.disabled = !devolver;
+      });
+    };
+    resolucion.addEventListener('change', actualizarResolucion);
+    actualizarResolucion();
+  });
+});
+</script>
+{% endblock %}

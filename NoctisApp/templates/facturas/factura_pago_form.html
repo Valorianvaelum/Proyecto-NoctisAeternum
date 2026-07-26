@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Registrar pago | Noctis{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <p class="text-uppercase text-muted small fw-semibold mb-1">Cobranza</p>
+        <h1 class="h3 mb-1">Factura #{{ factura.id_factura }}</h1>
+        <p class="text-muted mb-0">Saldo pendiente: <strong>${{ factura.saldo_pendiente|floatformat:2 }}</strong></p>
+      </div>
+      <a href="{% url 'noctis:facturas_detail' factura.pk %}" class="btn btn-outline-secondary">Volver</a>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          {% for field in form %}
+            <div class="mb-3{% if field.name == 'tipo_tarjeta' or field.name == 'banco_emisor' or field.name == 'marca_tarjeta' or field.name == 'cuotas' or field.name == 'porcentaje_recargo' %} campo-tarjeta d-none{% endif %}">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <div class="alert alert-info small">Los pagos en efectivo requieren una caja abierta. Transferencias y tarjetas se registran sin modificar el efectivo físico.</div>
+          <button class="btn btn-primary w-100" type="submit">Confirmar pago</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const medio = document.getElementById('id_medio');
+  const tipo = document.getElementById('id_tipo_tarjeta');
+  const cuotas = document.getElementById('id_cuotas');
+  const recargo = document.getElementById('id_porcentaje_recargo');
+  const actualizarTipo = () => {
+    const debito = tipo.value === 'Debito';
+    if (debito) {
+      cuotas.value = 1;
+      recargo.value = 0;
+    }
+    cuotas.readOnly = debito;
+    recargo.readOnly = debito;
+  };
+  const actualizar = () => {
+    const visible = medio.value === 'Tarjeta';
+    document.querySelectorAll('.campo-tarjeta').forEach(grupo => {
+      grupo.classList.toggle('d-none', !visible);
+      grupo.querySelectorAll('input, select').forEach(campo => {
+        campo.disabled = !visible;
+      });
+    });
+    if (visible) actualizarTipo();
+  };
+  medio.addEventListener('change', actualizar);
+  tipo.addEventListener('change', actualizarTipo);
+  actualizar();
+});
+</script>
+{% endblock %}

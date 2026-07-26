@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow-lg border-0">
+    <div class="card-header bg-success text-white text-center">
+      <h4>✅ Empleado creado con éxito</h4>
+    </div>
+    <div class="card-body text-center">
+      <p class="mb-3">El empleado <strong>{{ nombre }}</strong> fue registrado correctamente.</p>
+      <p class="text-muted">Se generó automáticamente el usuario y contraseña:</p>
+
+      <div id="credenciales" class="alert alert-light border rounded-3 mx-auto p-3" style="max-width: 420px;">
+        <p class="mb-1"><strong>Usuario:</strong> <span id="usuario">{{ usuario }}</span></p>
+        <p class="mb-1"><strong>Contraseña:</strong> <span id="password">{{ password }}</span></p>
+        <p class="mb-0"><strong>Email:</strong> {{ email }}</p>
+      </div>
+
+      <button id="copiarBtn" class="btn btn-outline-primary mt-2">
+        <i class="bi bi-clipboard"></i> Copiar credenciales
+      </button>
+
+      <div class="mt-4">
+        <a href="{% url 'noctis:empleados_list' %}" class="btn violet-btn text-white">
+          <i class="bi bi-arrow-left"></i> Volver al listado
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.05);
+  }
+  #copiarBtn {
+    transition: 0.3s ease;
+  }
+  #copiarBtn.copiado {
+    background: #4caf50 !important;
+    border-color: #4caf50 !important;
+    color: white !important;
+  }
+</style>
+
+<script>
+document.getElementById("copiarBtn").addEventListener("click", function() {
+  const usuario = document.getElementById("usuario").textContent.trim();
+  const password = document.getElementById("password").textContent.trim();
+  const texto = `Usuario: ${usuario}\nContraseña: ${password}`;
+
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = document.getElementById("copiarBtn");
+    btn.classList.add("copiado");
+    btn.innerHTML = '<i class="bi bi-check2-circle"></i> Copiado';
+    setTimeout(() => {
+      btn.classList.remove("copiado");
+      btn.innerHTML = '<i class="bi bi-clipboard"></i> Copiar credenciales';
+    }, 2000);
+  });
+});
+</script>
+{% endblock %}

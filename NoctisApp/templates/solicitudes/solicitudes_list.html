@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Solicitudes | Noctis{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Soporte técnico</span><h1>Solicitudes</h1><p>Ingreso, asignación y conversión en órdenes de trabajo.</p></div><a class="btn btn-primary" href="{% url 'noctis:solicitudes_create' %}"><i class="bi bi-plus-lg"></i> Nueva solicitud</a></header>
+<div class="toolbar"><form class="search-box" method="get"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar por cliente, servicio o estado"><button class="btn btn-outline-primary">Buscar</button></form></div>
+<div class="table-wrap"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Solicitud</th><th>Cliente</th><th>Servicio</th><th>Responsable</th><th>Estado</th><th>Ingreso</th><th>Acciones</th></tr></thead><tbody>
+{% for s in solicitudes %}<tr><td><strong>#{{ s.id_solicitud }}</strong><small class="d-block text-muted">{{ s.dispositivo|default:"Sin dispositivo" }}</small></td><td>{{ s.cliente }}</td><td>{{ s.servicio.nombre }}</td><td>{{ s.empleado_asignado|default:"Sin asignar" }}</td><td><span class="badge {% if s.estado == 'Pendiente' %}bg-warning{% elif s.estado == 'En proceso' %}bg-info{% elif s.estado == 'Finalizado' %}bg-success{% else %}bg-danger{% endif %}">{{ s.estado }}</span></td><td>{{ s.fecha_solicitud|date:"d/m/Y H:i" }}</td><td><div class="actions">
+{% if s.orden_trabajo_generada %}<a class="btn btn-sm btn-outline-primary" href="{% url 'noctis:ordenes_detail' s.orden_trabajo_generada.pk %}">OT #{{ s.orden_trabajo_generada.pk }}</a>{% elif s.estado != 'Finalizado' and s.estado != 'Cancelado' %}<form method="post" action="{% url 'noctis:solicitudes_generar_ot' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Generar OT</button></form>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'noctis:solicitudes_update' s.pk %}" aria-label="Editar solicitud"><i class="bi bi-pencil"></i></a>
+{% if user.is_staff or user.empleado.rol == 'Administrador' or user.empleado.rol == 'Encargado' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'noctis:solicitudes_delete' s.pk %}" aria-label="Eliminar solicitud"><i class="bi bi-trash"></i></a>{% endif %}</div></td></tr>
+{% empty %}<tr><td class="empty-state" colspan="7">No hay solicitudes para los filtros seleccionados.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

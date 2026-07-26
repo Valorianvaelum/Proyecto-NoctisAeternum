@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+    <div class="card-body text-center">
+      <h4 class="fw-bold text-danger mb-3">
+        <i class="bi bi-exclamation-triangle-fill"></i> Confirmar eliminación
+      </h4>
+      <p>¿Seguro que deseas eliminar la caja <strong>{{ object.nombre }}</strong>?</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">🗑️ Eliminar</button>
+        <a href="{% url 'noctis:caja_list' %}" class="btn btn-secondary">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

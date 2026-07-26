@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Administración | Noctis{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <span class="eyebrow">Administración</span>
+    <h1>Panel administrativo</h1>
+    <p>Usuarios, personal y estado general de la operación.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'noctis:empleados_list' %}">Gestionar empleados</a>
+</header>
+
+<section class="metric-grid" aria-label="Indicadores administrativos">
+  <div class="metric-card"><small>Usuarios activos</small><strong>{{ usuarios_activos }}</strong><span class="text-muted">de {{ usuarios_totales }}</span></div>
+  <div class="metric-card"><small>Empleados activos</small><strong>{{ empleados_activos }}</strong><span class="text-muted">de {{ empleados_totales }}</span></div>
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:clientes_list' %}"><small>Clientes</small><strong>{{ clientes_totales }}</strong><span class="text-muted">Ver listado</span></a>
+  <a class="metric-card text-decoration-none text-reset" href="{% url 'noctis:productos_list' %}"><small>Productos activos</small><strong>{{ productos_activos }}</strong><span class="text-muted">Ver catálogo</span></a>
+</section>
+
+<div class="row g-4">
+  <div class="col-md-6"><section class="surface h-100"><span class="eyebrow">Operación</span><h2 class="h4 mt-2">Trabajo pendiente</h2><p class="display-6 fw-bold mb-1">{{ ordenes_abiertas }}</p><p class="text-muted">Órdenes pendientes o en proceso.</p><a href="{% url 'noctis:ordenes_list' %}" class="btn btn-outline-primary">Ver órdenes</a></section></div>
+  <div class="col-md-6"><section class="surface h-100"><span class="eyebrow">Finanzas</span><h2 class="h4 mt-2">Cobros pendientes</h2><p class="display-6 fw-bold mb-1">{{ facturas_pendientes }}</p><p class="text-muted">Facturas con saldo pendiente.</p><a href="{% url 'noctis:facturas_list' %}" class="btn btn-outline-primary">Ver facturas</a></section></div>
+</div>
+{% endblock %}

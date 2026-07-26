@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Orden de Trabajo #{{ orden.id_ot }}</h2>
+  <ul class="list-group">
+    <li class="list-group-item"><strong>Cliente:</strong> {{ orden.id_cliente.apellido }}, {{ orden.id_cliente.nombre }}</li>
+    <li class="list-group-item"><strong>Dispositivo:</strong> {% if orden.id_dispositivo %}{{ orden.id_dispositivo.tipo }} {{ orden.id_dispositivo.marca }}{% else %}-{% endif %}</li>
+    <li class="list-group-item"><strong>Empleado:</strong> {% if orden.id_empleado %}{{ orden.id_empleado.apellido }}, {{ orden.id_empleado.nombre }}{% else %}-{% endif %}</li>
+    <li class="list-group-item"><strong>Estado:</strong> {{ orden.estado }}</li>
+    <li class="list-group-item"><strong>Fecha Ingreso:</strong> {{ orden.fecha_ingreso|date:"d/m/Y H:i" }}</li>
+    <li class="list-group-item"><strong>Fecha Cierre:</strong> {% if orden.fecha_cierre %}{{ orden.fecha_cierre|date:"d/m/Y H:i" }}{% else %}-{% endif %}</li>
+    <li class="list-group-item"><strong>Diagnóstico:</strong> {{ orden.diagnostico }}</li>
+  </ul>
+  <a href="{% url 'noctis:ordenes_list' %}" class="btn btn-secondary mt-3"> Volver</a>
+</div>
+{% endblock %}

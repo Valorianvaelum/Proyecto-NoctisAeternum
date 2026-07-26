@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold mb-4 text-primary">Estado del Sistema Noctis</h2>
+
+ <!-- 🧠 Django -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h5 class="fw-semibold mb-3">🧠 Aplicación Django</h5>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item">
+        Framework: <strong>Django {{ django_version }}</strong>
+      </li>
+      <li class="list-group-item">
+        Python: <strong>{{ python_version }}</strong>
+      </li>
+      <li class="list-group-item">
+        Modo Debug:
+        {% if debug_mode %}
+          <span class="badge bg-warning text-dark">Activo</span>
+        {% else %}
+          <span class="badge bg-success">Desactivado</span>
+        {% endif %}
+      </li>
+      <li class="list-group-item">
+        Estado del servidor:
+        {% if django_status %}
+          <span class="badge bg-success">
+            <i class="bi bi-check-circle"></i> En ejecución
+          </span>
+          {% if debug_mode %}
+            <small class="text-muted ms-2">(modo desarrollo)</small>
+          {% endif %}
+        {% else %}
+          <span class="badge bg-danger">
+            <i class="bi bi-x-circle"></i> Inactivo
+          </span>
+        {% endif %}
+      </li>
+    </ul>
+  </div>
+</div>
+
+
+  <!-- 🐳 Docker -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h5 class="fw-semibold mb-3">🐳 Docker / Contenedor</h5>
+      <p>Entorno actual:
+        {% if in_docker %}
+          <span class="badge bg-success">Dentro de Docker</span>
+        {% else %}
+          <span class="badge bg-secondary">Ejecución local</span>
+        {% endif %}
+      </p>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">Host: <strong>{{ hostname }}</strong></li>
+        <li class="list-group-item">IP local: <strong>{{ ip_address }}</strong></li>
+        <li class="list-group-item">Uptime: <strong>{{ uptime }}</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 🖥️ Servidor -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h5 class="fw-semibold mb-3">🖥️ Servidor y Recursos</h5>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">CPU ({{ cpu_percent }}%)</label>
+        <div class="progress" style="height: 20px;">
+          <div class="progress-bar {% if cpu_percent > 80 %}bg-danger{% elif cpu_percent > 60 %}bg-warning{% else %}bg-success{% endif %}"
+               role="progressbar" style="width: {{ cpu_percent }}%"></div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">RAM ({{ ram_percent }}%)</label>
+        <div class="progress" style="height: 20px;">
+          <div class="progress-bar {% if ram_percent > 80 %}bg-danger{% elif ram_percent > 60 %}bg-warning{% else %}bg-success{% endif %}"
+               role="progressbar" style="width: {{ ram_percent }}%"></div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">
+          Disco — Libre: {{ free_disk_gb }} GB / {{ total_disk_gb }} GB
+        </label>
+        <div class="progress" style="height: 20px;">
+          <div class="progress-bar {% if disk_percent > 85 %}bg-danger{% elif disk_percent > 65 %}bg-warning{% else %}bg-success{% endif %}"
+               role="progressbar" style="width: {{ disk_percent }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗄️ Base de Datos -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h5 class="fw-semibold mb-3">🗄️ Base de Datos</h5>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          Estado:
+          {% if db_status %}
+            <span class="badge bg-success">Conectada</span>
+          {% else %}
+            <span class="badge bg-danger">Desconectada</span>
+          {% endif %}
+        </li>
+        <li class="list-group-item">
+          Latencia:
+          {% if latency %}
+            <span class="fw-bold">{{ latency|floatformat:2 }} ms</span>
+          {% else %}
+            <span class="text-muted">N/D</span>
+          {% endif %}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 📊 Tablas -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <h5 class="fw-semibold mb-3">📊 Tablas principales</h5>
+      <table class="table table-striped text-center">
+        <thead><tr><th>Tabla</th><th>Registros</th></tr></thead>
+        <tbody>
+          {% for nombre, cantidad in conteos.items %}
+          <tr>
+            <td>{{ nombre }}</td>
+            <td>
+              {% if cantidad == "Error ❌" %}
+                <span class="text-danger">{{ cantidad }}</span>
+              {% else %}
+                <span class="text-success">{{ cantidad }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-4 text-center">
+    <a href="{% url 'noctis:dashboard' %}" class="btn btn-secondary">Volver al panel</a>
+  </div>
+</div>
+
+<style>
+  .text-primary { color: #8a4fff !important; }
+  .btn-secondary {
+    background-color: #8a4fff;
+    border: none;
+    transition: 0.3s;
+  }
+  .btn-secondary:hover {
+    background-color: #6b36cc;
+  }
+  .card {
+    border-radius: 12px;
+  }
+  .progress {
+    background-color: #eae7f5;
+    border-radius: 12px;
+  }
+</style>
+<script>
+function actualizarIndicadores() {
+  fetch("{% url 'noctis:estado_sistema_datos' %}")
+    .then(response => response.json())
+    .then(data => {
+      // CPU
+      const cpuBar = document.getElementById("cpu-bar");
+      const cpuVal = document.getElementById("cpu-val");
+      cpuBar.style.width = data.cpu + "%";
+      cpuBar.className = "progress-bar " + obtenerColor(data.cpu);
+      cpuVal.innerText = data.cpu + "%";
+
+      // RAM
+      const ramBar = document.getElementById("ram-bar");
+      const ramVal = document.getElementById("ram-val");
+      ramBar.style.width = data.ram + "%";
+      ramBar.className = "progress-bar " + obtenerColor(data.ram);
+      ramVal.innerText = data.ram + "%";
+
+      // Disco
+      const diskBar = document.getElementById("disk-bar");
+      const diskVal = document.getElementById("disk-val");
+      diskBar.style.width = data.disk + "%";
+      diskBar.className = "progress-bar " + obtenerColor(data.disk);
+      diskVal.innerText = `${data.free_disk_gb} GB / ${data.total_disk_gb} GB`;
+
+      // Base de datos
+      const dbStatus = document.getElementById("db-status");
+      const latency = document.getElementById("latency");
+      if (data.db_status) {
+        dbStatus.innerHTML = '<span class="badge bg-success">Conectada</span>';
+      } else {
+        dbStatus.innerHTML = '<span class="badge bg-danger">Desconectada</span>';
+      }
+      latency.innerText = data.latency ? data.latency + " ms" : "N/D";
+    })
+    .catch(err => console.error("Error actualizando indicadores:", err));
+}
+
+function obtenerColor(valor) {
+  if (valor > 80) return "bg-danger";
+  if (valor > 60) return "bg-warning";
+  return "bg-success";
+}
+
+// Actualizar cada 10 segundos
+setInterval(actualizarIndicadores, 10000);
+</script>
+
+{% endblock %}

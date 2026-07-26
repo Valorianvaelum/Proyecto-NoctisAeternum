@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="fw-bold mb-4 text-gradient">
+  {% if form.instance.pk %}
+    ⚙️ Editar Dispositivo
+  {% else %}
+    💻 Nuevo Dispositivo
+  {% endif %}
+</h1>
+
+<div class="card shadow border-0 rounded-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-cpu me-2"></i>Datos del Dispositivo
+  </div>
+
+  <div class="card-body px-4 py-3">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>⚠️ Error:</strong> {{ form.non_field_errors }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+
+        <!-- Cliente -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Cliente</label>
+          {{ form.id_cliente }}
+          {% if form.id_cliente.errors %}
+            <div class="invalid-feedback d-block">{{ form.id_cliente.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Nombre -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nombre del Dispositivo</label>
+          {{ form.nombre_dispositivo }}
+          <div class="form-text">
+            Ejemplo: <i>PC Escritorio Oficina</i>, <i>Notebook HP de Juan</i>, <i>Impresora Recepción</i>
+          </div>
+          {% if form.nombre_dispositivo.errors %}
+            <div class="invalid-feedback d-block">{{ form.nombre_dispositivo.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Tipo -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Tipo</label>
+          {{ form.tipo }}
+          {% if form.tipo.errors %}
+            <div class="invalid-feedback d-block">{{ form.tipo.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Marca -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Marca</label>
+          {{ form.marca }}
+          {% if form.marca.errors %}
+            <div class="invalid-feedback d-block">{{ form.marca.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Otra marca -->
+        <div class="col-md-6" id="otra-marca-field" style="display: none;">
+          <label class="form-label fw-semibold">{{ form.otra_marca.label }}</label>
+          {{ form.otra_marca }}
+          <div class="form-text">Especificá la marca si seleccionaste “Otra”.</div>
+          {% if form.otra_marca.errors %}
+            <div class="invalid-feedback d-block">{{ form.otra_marca.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Modelo -->
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Modelo</label>
+          {{ form.modelo }}
+          {% if form.modelo.errors %}
+            <div class="invalid-feedback d-block">{{ form.modelo.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Descripción -->
+        <div class="col-12">
+          <label class="form-label fw-semibold">Descripción</label>
+          {{ form.descripcion }}
+          {% if form.descripcion.errors %}
+            <div class="invalid-feedback d-block">{{ form.descripcion.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Botones -->
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'noctis:dispositivos_list' %}" class="btn btn-outline-secondary">
+          ↩ Cancelar
+        </a>
+        <button type="submit" class="btn violet-btn text-white fw-semibold shadow-sm">
+          💾 Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🎨 Estilo Noctis -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    color: #fff;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.04);
+  }
+  .card {
+    border-radius: 15px;
+  }
+  .form-control, .form-select {
+    border-radius: 10px;
+  }
+</style>
+
+<!-- Script para campo 'Otra marca' -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const marcaSelect = document.getElementById("id_marca");
+  const otraMarcaField = document.getElementById("otra-marca-field");
+
+  function toggleOtraMarca() {
+    if (marcaSelect && marcaSelect.value === "Otra") {
+      otraMarcaField.style.display = "block";
+    } else {
+      otraMarcaField.style.display = "none";
+      const input = otraMarcaField.querySelector("input");
+      if (input) input.value = "";
+    }
+  }
+
+  if (marcaSelect) {
+    marcaSelect.addEventListener("change", toggleOtraMarca);
+    toggleOtraMarca();
+  }
+});
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+{% endblock %}

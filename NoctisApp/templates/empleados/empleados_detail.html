@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h1 class="mb-4 fw-bold text-gradient">
+  <i class="bi bi-person-badge me-2"></i>Detalle del Empleado
+</h1>
+
+<!-- Información general -->
+<div class="card mb-4 shadow-sm border-0">
+  <div class="card-header bg-gradient text-white fw-semibold">Información General</div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <p><strong>Apellido y Nombre:</strong> {{ empleado.apellido }}, {{ empleado.nombre }}</p>
+        <p><strong>DNI:</strong> {{ empleado.dni }}</p>
+        <p><strong>Email:</strong> {{ empleado.email }}</p>
+        <p><strong>Teléfono:</strong> {{ empleado.telefono|default:"—" }}</p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Dirección:</strong> {{ empleado.direccion|default:"—" }}</p>
+        <p><strong>Rol:</strong> <span class="badge bg-primary">{{ empleado.rol }}</span></p>
+        <p><strong>Estado:</strong>
+          {% if empleado.activo %}
+            <span class="badge bg-success">Activo</span>
+          {% else %}
+            <span class="badge bg-danger">Inactivo</span>
+          {% endif %}
+        </p>
+        <p><strong>Fecha de Alta:</strong> {{ empleado.fecha_alta|date:"d/m/Y" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Solicitudes de servicio asignadas -->
+<div class="card mb-4 shadow-sm border-0">
+  <div class="card-header bg-gradient text-white fw-semibold">
+    <i class="bi bi-wrench-adjustable me-2"></i>Solicitudes Asignadas
+  </div>
+  <div class="card-body">
+    {% if solicitudes_asignadas %}
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Servicio</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in solicitudes_asignadas %}
+          <tr>
+            <td>#{{ s.id_solicitud }}</td>
+            <td>{{ s.cliente }}</td>
+            <td>{{ s.servicio.nombre }}</td>
+            <td>
+              {% if s.estado == "pendiente" %}
+                <span class="badge bg-warning text-dark">{{ s.estado }}</span>
+              {% elif s.estado == "en proceso" %}
+                <span class="badge bg-info text-dark">{{ s.estado }}</span>
+              {% elif s.estado == "completado" %}
+                <span class="badge bg-success">{{ s.estado }}</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ s.estado }}</span>
+              {% endif %}
+            </td>
+            <td>{{ s.fecha_solicitud|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-muted text-center">No tiene solicitudes asignadas.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Órdenes de trabajo asignadas -->
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-gradient text-white fw-semibold">
+    <i class="bi bi-clipboard-check me-2"></i>Órdenes de Trabajo Asignadas
+  </div>
+  <div class="card-body">
+    {% if ordenes_asignadas %}
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Dispositivo</th>
+            <th>Estado</th>
+            <th>Fecha Ingreso</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ot in ordenes_asignadas %}
+          <tr>
+            <td>#{{ ot.id_ot }}</td>
+            <td>{{ ot.id_cliente }}</td>
+            <td>{{ ot.id_dispositivo }}</td>
+            <td>{{ ot.estado }}</td>
+            <td>{{ ot.fecha_ingreso|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-muted text-center">No tiene órdenes de trabajo asignadas.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Botón volver -->
+<div class="mt-4 text-center">
+  <a href="{% url 'noctis:empleados_list' %}" class="btn btn-outline-secondary">
+    ← Volver al listado
+  </a>
+</div>
+
+<!-- Estilos -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+</style>
+{% endblock %}

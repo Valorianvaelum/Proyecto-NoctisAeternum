@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- 🔹 Encabezado principal -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="fw-bold text-gradient">
+    💳 Gestión de Facturas
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'noctis:venta_directa' %}" class="btn btn-success fw-semibold">Venta directa</a>
+    <a href="{% url 'noctis:facturas_create' %}" class="btn violet-btn text-white fw-semibold shadow-sm">Facturar servicio</a>
+  </div>
+</div>
+
+<!-- 🔹 Contenedor principal -->
+<div class="card shadow border-0 rounded-4 overflow-hidden">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-table me-2"></i>Listado de Facturas Registradas
+  </div>
+
+  <div class="card-body p-0 table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="text-white" style="background: linear-gradient(90deg, #7a3ee6, #9b59ff);">
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Origen</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in facturas %}
+        <tr class="fade-in">
+          <td class="fw-semibold text-secondary">#{{ f.id_factura }}</td>
+          <td>{{ f.id_cliente.apellido }}, {{ f.id_cliente.nombre }}</td>
+
+          <!-- 🔹 Origen dinámico -->
+          <td>
+            {% if f.id_ot %}
+              <span class="text-primary fw-semibold">
+                Orden #{{ f.id_ot.id_ot }} — {{ f.id_ot.diagnostico|default:"Sin descripción" }}
+              </span>
+            {% elif f.id_solicitud %}
+              <span class="text-success fw-semibold">
+                Servicio:
+                {% if f.id_solicitud.servicio %}
+                  {{ f.id_solicitud.servicio.nombre }}
+                {% else %}
+                  {{ f.id_solicitud.observaciones|default:"(Sin detalle)" }}
+                {% endif %}
+              </span>
+            {% else %}
+              <span class="text-muted fst-italic">Factura directa</span>
+            {% endif %}
+          </td>
+
+          <td>{{ f.fecha|date:"d/m/Y" }}</td>
+          <td class="fw-semibold text-dark">$ {{ f.total|floatformat:2 }}</td>
+
+          <td>
+            {% if f.estado|lower == "pagada" %}
+              <span class="badge bg-success-subtle text-success border border-success">Pagada</span>
+            {% elif f.estado|lower == "pendiente" %}
+              <span class="badge bg-warning-subtle text-warning border border-warning">Pendiente</span>
+            {% elif f.estado|lower == "anulada" %}
+              <span class="badge bg-danger-subtle text-danger border border-danger">Anulada</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary">{{ f.estado }}</span>
+            {% endif %}
+          </td>
+
+          <!-- 🔹 Acciones -->
+          <td class="text-center">
+            <div class="d-flex justify-content-center gap-2">
+              <a href="{% url 'noctis:facturas_detail' f.id_factura %}"
+                 class="btn btn-sm btn-icon violet-btn-warning shadow-sm"
+                 title="Ver detalle">
+                 <i class="bi bi-eye"></i>
+              </a>
+              <a href="{% url 'noctis:facturas_delete' f.id_factura %}"
+                 class="btn btn-sm btn-icon violet-btn-danger shadow-sm"
+                 title="Anular">
+                 <i class="bi bi-x-octagon"></i>
+              </a>
+              <a href="{% url 'noctis:factura_pdf' f.id_factura %}"
+                 class="btn btn-sm btn-icon violet-btn shadow-sm"
+                 title="Exportar PDF">
+                 <i class="bi bi-file-earmark-pdf"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4 fst-italic">
+            No hay facturas registradas todavía.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if is_paginated %}
+<nav class="mt-3" aria-label="Paginación de facturas"><ul class="pagination justify-content-center">
+  {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>{% endif %}
+  <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+  {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+
+<!-- 🔹 Estilos Noctis -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+  .card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: all 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.05);
+  }
+  .violet-btn-warning {
+    background: linear-gradient(90deg, #b47fff, #d2a6ff);
+    border: none;
+    transition: all 0.3s ease;
+  }
+  .violet-btn-warning:hover {
+    background: linear-gradient(90deg, #9a66ff, #be8fff);
+    transform: scale(1.05);
+  }
+  .violet-btn-danger {
+    background: linear-gradient(90deg, #a83279, #d38312);
+    border: none;
+    transition: all 0.3s ease;
+  }
+  .violet-btn-danger:hover {
+    background: linear-gradient(90deg, #ff4b2b, #ff416c);
+    transform: scale(1.05);
+  }
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+  .fade-in {
+    animation: fadeIn 0.4s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}

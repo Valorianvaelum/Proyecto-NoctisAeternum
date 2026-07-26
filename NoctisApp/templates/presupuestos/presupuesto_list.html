@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Presupuestos | Noctis{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Área comercial</span><h1>Presupuestos</h1><p>Propuestas pendientes, vigencia y conversión en factura.</p></div><a class="btn btn-primary" href="{% url 'noctis:presupuesto_create_dinamico' %}"><i class="bi bi-plus-lg"></i> Nuevo presupuesto</a></header>
+<div class="toolbar"><form class="search-box" method="get"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar cliente o estado"><button class="btn btn-outline-primary">Buscar</button></form></div>
+<div class="table-wrap"><div class="table-responsive"><table class="table"><thead><tr><th>Presupuesto</th><th>Cliente</th><th>Emisión</th><th>Válido hasta</th><th>Total neto</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+{% for p in presupuestos %}<tr><td><strong>#{{ p.pk }}</strong>{% if p.id_dispositivo %}<small class="d-block text-muted">{{ p.id_dispositivo }}</small>{% endif %}</td><td>{{ p.id_cliente }}</td><td>{{ p.fecha|date:"d/m/Y" }}</td><td>{{ p.validez_hasta|date:"d/m/Y"|default:"Sin límite" }}</td><td><strong>${{ p.total|floatformat:2 }}</strong>{% if p.descuento %}<small class="d-block text-muted">Descuento: ${{ p.descuento|floatformat:2 }}</small>{% endif %}</td><td><span class="badge {% if p.estado == 'Aprobado' %}bg-success{% elif p.estado == 'Pendiente' %}bg-warning{% elif p.estado == 'Vencido' %}bg-danger{% else %}bg-info{% endif %}">{{ p.estado }}</span></td><td>
+{% if p.factura_generada %}<a class="btn btn-sm btn-outline-primary" href="{% url 'noctis:facturas_detail' p.factura_generada.pk %}">Factura #{{ p.factura_generada.pk }}</a>{% elif p.estado == 'Pendiente' %}<form method="post" action="{% url 'noctis:aprobar_presupuesto' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" type="submit">Aprobar y facturar</button></form>{% else %}<span class="text-muted">Sin acciones</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty-state">Todavía no hay presupuestos registrados.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

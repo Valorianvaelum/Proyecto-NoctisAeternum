@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Insumos | Noctis{% endblock %}
+{% block content %}
+<header class="page-header"><div><span class="eyebrow">Inventario técnico</span><h1>Insumos</h1><p>Consumos de taller, mínimos y movimientos de reposición.</p></div>{% if user.is_staff or user.empleado.rol == 'Administrador' or user.empleado.rol == 'Encargado' %}<div class="actions"><a class="btn btn-outline-primary" href="{% url 'noctis:movimiento_create' %}">Registrar movimiento</a><a class="btn btn-primary" href="{% url 'noctis:insumo_create' %}"><i class="bi bi-plus-lg"></i> Nuevo insumo</a></div>{% endif %}</header>
+<div class="toolbar"><form class="search-box" method="get"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Buscar nombre, categoría o proveedor"><button class="btn btn-outline-primary">Buscar</button></form></div>
+<div class="table-wrap"><div class="table-responsive"><table class="table"><thead><tr><th>Insumo</th><th>Categoría</th><th>Existencia</th><th>Mínimo</th><th>Valor unitario</th><th>Proveedor</th><th>Acciones</th></tr></thead><tbody>
+{% for i in insumos %}<tr><td><strong>{{ i.nombre }}</strong>{% if not i.activo %}<small class="d-block text-danger">Inactivo</small>{% endif %}</td><td>{{ i.categoria|default:"Sin categoría" }}</td><td><span class="badge {% if i.bajo_stock %}bg-warning{% else %}bg-success{% endif %}">{{ i.cantidad }} unidades</span></td><td>{{ i.stock_minimo }}</td><td>${{ i.precio_unitario|floatformat:2 }}</td><td>{{ i.proveedor|default:"Sin proveedor" }}</td><td>{% if user.is_staff or user.empleado.rol == 'Administrador' or user.empleado.rol == 'Encargado' %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'noctis:insumo_update' i.pk %}"><i class="bi bi-pencil"></i> Editar</a>{% else %}<span class="text-muted">Consulta</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty-state">No hay insumos cargados.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

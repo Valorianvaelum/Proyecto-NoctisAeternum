@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Título dinámico -->
+  <h2 class="fw-bold text-gradient mb-3">
+    {% if form.instance.pk %}
+      <i class="bi bi-pencil-square me-2"></i> Editar Proveedor
+    {% else %}
+      <i class="bi bi-plus-circle me-2"></i> Nuevo Proveedor
+    {% endif %}
+  </h2>
+  <hr>
+
+  <!-- Formulario -->
+  <form method="post" class="shadow-sm p-4 rounded bg-white border">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Razón Social</label>
+        {{ form.razon_social }}
+        {% if form.razon_social.errors %}
+          <div class="text-danger small">{{ form.razon_social.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">CUIT</label>
+        {{ form.cuit }}
+        {% if form.cuit.errors %}
+          <div class="text-danger small">{{ form.cuit.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Teléfono</label>
+        {{ form.telefono }}
+        {% if form.telefono.errors %}
+          <div class="text-danger small">{{ form.telefono.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">Correo Electrónico</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="text-danger small">{{ form.email.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Dirección</label>
+      {{ form.direccion }}
+      {% if form.direccion.errors %}
+        <div class="text-danger small">{{ form.direccion.errors|join:", " }}</div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+      <a href="{% url 'noctis:proveedor_list' %}" class="btn btn-outline-secondary me-2">
+        <i class="bi bi-x-circle"></i> Cancelar
+      </a>
+      <button type="submit" class="btn btn-gradient">
+        <i class="bi bi-check-circle"></i> Guardar
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Estilos -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .btn-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    color: #fff !important;
+    font-weight: 600;
+  }
+  .btn-gradient:hover {
+    opacity: 0.9;
+  }
+
+  form .form-control {
+    border-radius: 8px;
+  }
+</style>
+{% endblock %}

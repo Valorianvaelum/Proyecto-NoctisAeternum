@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+      <div class="card shadow-lg border-0 p-4">
+        <h2 class="fw-bold text-gradient mb-4 text-center">
+          <i class="bi bi-cart-check me-2"></i>Registrar Venta Directa
+        </h2>
+        <div class="d-flex justify-content-end gap-2 mb-3">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'noctis:reservas_list' %}">Reservas</a>
+          {% if hay_reservas_convertibles %}<a class="btn btn-sm btn-outline-primary" href="{% url 'noctis:reservas_list' %}?estado=PENDIENTE">Crear desde reserva</a>{% endif %}
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+
+          <!-- Cliente -->
+          <fieldset class="mb-3">
+            <legend class="form-label fw-semibold"><i class="bi bi-person-circle me-1"></i>Modalidad de cliente</legend>
+            <div class="d-flex gap-4">
+              <div class="form-check">
+                <input id="cliente-registrado-opcion" class="form-check-input modalidad-cliente" type="radio" name="modalidad_cliente" value="registrado"{% if modalidad_cliente != "nuevo" %} checked{% endif %}>
+                <label class="form-check-label" for="cliente-registrado-opcion">Cliente registrado</label>
+              </div>
+              <div class="form-check">
+                <input id="cliente-nuevo-opcion" class="form-check-input modalidad-cliente" type="radio" name="modalidad_cliente" value="nuevo"{% if modalidad_cliente == "nuevo" %} checked{% endif %}>
+                <label class="form-check-label" for="cliente-nuevo-opcion">Cliente nuevo</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <section id="cliente-registrado-seccion" class="mb-3" aria-hidden="false">
+            <label for="cliente-registrado" class="form-label fw-semibold">Cliente registrado</label>
+            <select id="cliente-registrado" name="cliente" class="form-select">
+              <option value="">-- Seleccione --</option>
+              {% for c in clientes %}
+                <option value="{{ c.id_cliente }}"{% if datos.cliente == c.id_cliente|stringformat:"s" %} selected{% endif %}>{{ c.apellido }}, {{ c.nombre }}</option>
+              {% endfor %}
+            </select>
+          </section>
+
+          <section id="cliente-nuevo-seccion" class="card bg-light border-0 p-3 mb-3{% if modalidad_cliente != 'nuevo' %} d-none{% endif %}" aria-hidden="{% if modalidad_cliente == 'nuevo' %}false{% else %}true{% endif %}">
+            <h3 class="h6 fw-bold mb-3">Datos del cliente nuevo</h3>
+            {% if cliente_nuevo_form.non_field_errors %}
+              <div class="alert alert-danger py-2">{{ cliente_nuevo_form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+              {% for field in cliente_nuevo_form %}
+                <div class="{% if field.name == 'direccion' %}col-12{% else %}col-md-6{% endif %}">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- Productos -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold"><i class="bi bi-box-seam me-1"></i>Productos</label>
+            <div id="productos-container" class="bg-light p-3 rounded-3">
+              <div class="row g-2 align-items-center producto-row mb-2">
+                <div class="col-md-7">
+                  <select name="producto" class="form-select producto-select" required>
+                    {% for p in productos %}
+                      <option value="{{ p.id_producto }}" data-precio="{{ p.precio_js }}" data-stock="{{ p.stock }}">{{ p.nombre }} · ${{ p.precio_lista }} · Stock {{ p.stock }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <input type="number" name="cantidad" class="form-control text-center cantidad-input" value="1" min="1" step="1" required>
+                </div>
+                <div class="col-md-2"><button class="btn btn-outline-danger w-100 quitar-producto" type="button" aria-label="Quitar producto"><i class="bi bi-trash"></i></button></div>
+              </div>
+            </div>
+            <button id="agregar-producto" type="button" class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-plus-circle"></i> Agregar producto</button>
+          </div>
+
+          <div class="card bg-light border-0 mb-3"><div class="card-body d-flex justify-content-between"><span>Total estimado con IVA 21%</span><strong id="total-estimado">$0.00</strong></div></div>
+
+          <!-- Método de pago -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold"><i class="bi bi-credit-card me-1"></i>Método de pago</label>
+            <select id="medio-pago" name="medio_pago" class="form-select" required>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+
+          <section id="datos-tarjeta" class="card bg-light border-0 p-3 mb-3 d-none" aria-hidden="true">
+            <h3 class="h6 fw-bold mb-3">Datos del pago con tarjeta</h3>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label" for="tipo-tarjeta">Tipo de tarjeta</label>
+                <select id="tipo-tarjeta" name="tipo_tarjeta" class="form-select tarjeta-campo">
+                  {% for valor, etiqueta in tipos_tarjeta %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="banco-emisor">Banco o entidad</label>
+                <select id="banco-emisor" name="banco_emisor" class="form-select tarjeta-campo">
+                  <option value="">-- Seleccione --</option>
+                  {% for valor, etiqueta in bancos_tarjeta %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="marca-tarjeta">Marca</label>
+                <select id="marca-tarjeta" name="marca_tarjeta" class="form-select tarjeta-campo">
+                  <option value="">-- Seleccione --</option>
+                  {% for valor, etiqueta in marcas_tarjeta %}<option value="{{ valor }}">{{ etiqueta }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="cuotas">Cuotas</label>
+                <input id="cuotas" name="cuotas" type="number" value="1" min="1" step="1" class="form-control tarjeta-campo">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="porcentaje-recargo">Recargo (%)</label>
+                <input id="porcentaje-recargo" name="porcentaje_recargo" type="number" value="0" min="0" step="0.01" class="form-control tarjeta-campo">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="referencia-tarjeta">Referencia / autorización</label>
+                <input id="referencia-tarjeta" name="referencia_tarjeta" type="text" maxlength="150" class="form-control tarjeta-campo" placeholder="Opcional">
+              </div>
+            </div>
+            <div class="row g-2 mt-3 small">
+              <div class="col-md-3"><span class="text-muted">Total base</span><strong id="tarjeta-base" class="d-block">$0.00</strong></div>
+              <div class="col-md-3"><span class="text-muted">Recargo</span><strong id="tarjeta-recargo" class="d-block">$0.00</strong></div>
+              <div class="col-md-3"><span class="text-muted">Total cobrado</span><strong id="tarjeta-total" class="d-block">$0.00</strong></div>
+              <div class="col-md-3"><span class="text-muted">Importe por cuota</span><strong id="tarjeta-cuota" class="d-block">$0.00</strong></div>
+            </div>
+          </section>
+
+          <!-- Botones -->
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{% url 'noctis:facturas_list' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle me-1"></i>Cancelar
+            </a>
+            <button class="btn btn-primary">
+              <i class="bi bi-check2-circle me-1"></i>Registrar Venta
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Estilos personalizados -->
+<style>
+  :root {
+    --noctis-primary: #8a4fff;
+    --noctis-gradient: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+
+  .text-gradient {
+    background: var(--noctis-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .card {
+    border-radius: 16px;
+  }
+
+  .form-control,
+  .form-select {
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--noctis-primary);
+    box-shadow: 0 0 0 0.15rem rgba(138, 79, 255, 0.25);
+  }
+
+  .btn-primary {
+    background: var(--noctis-gradient);
+    border: none;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #f8f9fa;
+  }
+
+  .bg-light {
+    background-color: #f8f9fc !important;
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('productos-container');
+  const total = document.getElementById('total-estimado');
+  const modalidadesCliente = document.querySelectorAll('.modalidad-cliente');
+  const seccionClienteRegistrado = document.getElementById('cliente-registrado-seccion');
+  const seccionClienteNuevo = document.getElementById('cliente-nuevo-seccion');
+  const clienteRegistrado = document.getElementById('cliente-registrado');
+  const medioPago = document.getElementById('medio-pago');
+  const seccionTarjeta = document.getElementById('datos-tarjeta');
+  const tipoTarjeta = document.getElementById('tipo-tarjeta');
+  const cuotas = document.getElementById('cuotas');
+  const porcentajeRecargo = document.getElementById('porcentaje-recargo');
+  let totalBase = 0;
+
+  const actualizarModalidadCliente = () => {
+    const modalidad = document.querySelector('.modalidad-cliente:checked')?.value;
+    const clienteNuevo = modalidad === 'nuevo';
+    seccionClienteRegistrado.classList.toggle('d-none', clienteNuevo);
+    seccionClienteRegistrado.setAttribute('aria-hidden', String(clienteNuevo));
+    seccionClienteNuevo.classList.toggle('d-none', !clienteNuevo);
+    seccionClienteNuevo.setAttribute('aria-hidden', String(!clienteNuevo));
+    clienteRegistrado.disabled = clienteNuevo;
+    clienteRegistrado.required = !clienteNuevo;
+    seccionClienteNuevo.querySelectorAll('input, select, textarea').forEach(campo => {
+      campo.disabled = !clienteNuevo;
+    });
+  };
+
+  const numeroDecimal = valor => {
+    const texto = String(valor ?? '').trim().replace(/\s/g, '');
+    if (!texto) return 0;
+    const normalizado = texto.includes(',') && !texto.includes('.')
+      ? texto.replace(',', '.')
+      : texto.replace(/,/g, '');
+    const numero = Number(normalizado);
+    return Number.isFinite(numero) ? numero : 0;
+  };
+  const dinero = valor => `$${Math.max(0, valor).toFixed(2)}`;
+
+  const actualizarTarjeta = () => {
+    const esDebito = tipoTarjeta.value === 'Debito';
+    if (esDebito) {
+      cuotas.value = 1;
+      porcentajeRecargo.value = 0;
+    }
+    cuotas.readOnly = esDebito;
+    porcentajeRecargo.readOnly = esDebito;
+
+    const cantidadCuotas = Math.max(1, Math.trunc(numeroDecimal(cuotas.value)) || 1);
+    const porcentaje = Math.max(0, numeroDecimal(porcentajeRecargo.value));
+    const recargo = Math.round((totalBase * porcentaje + Number.EPSILON) * 100) / 10000;
+    const totalCobrado = totalBase + recargo;
+    document.getElementById('tarjeta-base').textContent = dinero(totalBase);
+    document.getElementById('tarjeta-recargo').textContent = dinero(recargo);
+    document.getElementById('tarjeta-total').textContent = dinero(totalCobrado);
+    document.getElementById('tarjeta-cuota').textContent = dinero(totalCobrado / cantidadCuotas);
+  };
+
+  const actualizar = () => {
+    let subtotal = 0;
+    container.querySelectorAll('.producto-row').forEach(row => {
+      const option = row.querySelector('.producto-select').selectedOptions[0];
+      const precio = numeroDecimal(option?.dataset.precio);
+      const cantidad = numeroDecimal(row.querySelector('.cantidad-input').value);
+      if (Number.isInteger(cantidad) && cantidad > 0) subtotal += precio * cantidad;
+    });
+    totalBase = Math.round((subtotal * 1.21 + Number.EPSILON) * 100) / 100;
+    total.textContent = dinero(totalBase);
+    actualizarTarjeta();
+  };
+  const actualizarVisibilidadTarjeta = () => {
+    const visible = medioPago.value === 'Tarjeta';
+    seccionTarjeta.classList.toggle('d-none', !visible);
+    seccionTarjeta.setAttribute('aria-hidden', String(!visible));
+    seccionTarjeta.querySelectorAll('.tarjeta-campo').forEach(campo => {
+      campo.disabled = !visible;
+    });
+    document.getElementById('banco-emisor').required = visible;
+    document.getElementById('marca-tarjeta').required = visible;
+    tipoTarjeta.required = visible;
+    actualizarTarjeta();
+  };
+  document.getElementById('agregar-producto').addEventListener('click', () => {
+    const row = container.querySelector('.producto-row').cloneNode(true);
+    row.querySelector('.cantidad-input').value = 1;
+    container.appendChild(row);
+    actualizar();
+  });
+  container.addEventListener('click', event => {
+    const button = event.target.closest('.quitar-producto');
+    if (button && container.querySelectorAll('.producto-row').length > 1) button.closest('.producto-row').remove();
+    actualizar();
+  });
+  container.addEventListener('input', actualizar);
+  container.addEventListener('change', actualizar);
+  medioPago.addEventListener('change', actualizarVisibilidadTarjeta);
+  tipoTarjeta.addEventListener('change', actualizarTarjeta);
+  cuotas.addEventListener('input', actualizarTarjeta);
+  porcentajeRecargo.addEventListener('input', actualizarTarjeta);
+  modalidadesCliente.forEach(opcion => opcion.addEventListener('change', actualizarModalidadCliente));
+  actualizar();
+  actualizarVisibilidadTarjeta();
+  actualizarModalidadCliente();
+});
+</script>
+{% endblock %}

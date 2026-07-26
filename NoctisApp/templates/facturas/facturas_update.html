@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="fw-bold mb-4 text-gradient">
+  ✏️ Editar Factura
+</h1>
+
+<div class="card shadow border-0 rounded-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-receipt me-2"></i>Información de la Factura
+  </div>
+
+  <div class="card-body">
+
+    {% if form.errors %}
+      <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>⚠️ Verifique los datos ingresados:</strong>
+        <ul class="mb-0 mt-2">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+
+        {% for field in form %}
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                {{ field.label }}
+              </label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ field.errors|join:", " }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'noctis:facturas_list' %}" class="btn btn-outline-secondary">
+          ↩ Cancelar
+        </a>
+        <button type="submit" class="btn violet-btn text-white fw-semibold shadow-sm">
+          💾 Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🎨 Estilo Noctis -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    color: #fff;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.04);
+  }
+  .form-control, .form-select {
+    border-radius: 10px;
+  }
+  .card {
+    border-radius: 15px;
+  }
+  .btn-outline-secondary:hover {
+    background-color: #f0f0f0;
+  }
+</style>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}

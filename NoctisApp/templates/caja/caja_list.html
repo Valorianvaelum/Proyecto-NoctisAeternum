@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Encabezado principal -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold text-gradient mb-0">
+      <i class="bi bi-cash-coin me-2"></i> Cajas Registradas
+    </h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'noctis:movimientos_caja' %}" class="btn btn-gradient">
+        <i class="bi bi-wallet2"></i> Ver Movimientos
+      </a>
+      <a href="{% url 'noctis:caja_create' %}" class="btn btn-gradient">
+        <i class="bi bi-plus-circle"></i> Nueva Caja
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabla de cajas -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <table class="table table-hover align-middle">
+        <thead class="table-header-gradient text-white">
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Fecha Apertura</th>
+            <th>Responsable</th>
+            <th>Empleado Vinculado</th>
+            <th>Saldo Actual</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cajas %}
+          <tr>
+            <td>{{ c.id_caja }}</td>
+            <td>{{ c.nombre }}</td>
+            <td>{{ c.fecha_apertura|date:"d/m/Y H:i" }}</td>
+            <td>{{ c.usuario_responsable.username }}</td>
+
+            <!-- Empleado asociado -->
+            <td>
+              {% with emp=c.movimientos.first.empleado %}
+                {% if emp %}
+                  {{ emp.apellido }}, {{ emp.nombre }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              {% endwith %}
+            </td>
+
+            <td class="fw-semibold text-success">${{ c.saldo_actual }}</td>
+            <td>
+              {% if c.habilitada %}
+                <span class="badge bg-success">Abierta</span>
+              {% else %}
+                <span class="badge bg-secondary">Cerrada</span>
+              {% endif %}
+            </td>
+            <td class="d-flex gap-1 flex-wrap">
+              <!-- Ver Detalle -->
+              <a href="{% url 'noctis:caja_detail' c.id_caja %}"
+                 class="btn btn-sm btn-outline-primary rounded-pill"
+                 title="Ver Detalle">
+                <i class="bi bi-eye"></i>
+              </a>
+
+              <!-- Cerrar Caja -->
+              {% if c.habilitada %}
+                <a href="{% url 'noctis:caja_close' c.id_caja %}"
+                   class="btn btn-sm btn-outline-warning rounded-pill"
+                   title="Cerrar Caja">
+                  <i class="bi bi-box-arrow-right"></i>
+                </a>
+              {% endif %}
+
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted">No hay cajas registradas.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Estilos personalizados -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .btn-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    color: #fff !important;
+    font-weight: 600;
+  }
+  .btn-gradient:hover {
+    opacity: 0.9;
+  }
+  .table-header-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+</style>
+{% endblock %}

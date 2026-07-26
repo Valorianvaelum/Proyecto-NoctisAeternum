@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold text-primary mb-3">Nuevo Presupuesto (Dinámico)</h2>
+
+  {% if errores %}
+    <div class="alert alert-danger" role="alert">
+      {% for error in errores %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" class="card card-body shadow-sm border-0">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Cliente:</label>
+        <select name="cliente" id="presupuesto-cliente" class="form-select" required>
+          <option value="">-- Seleccione --</option>
+          {% for c in clientes %}
+            <option value="{{ c.id_cliente }}">{{ c.apellido }}, {{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Dispositivo:</label>
+        <select name="dispositivo" id="presupuesto-dispositivo" class="form-select">
+          <option value="">-- Ninguno --</option>
+          {% for d in dispositivos %}
+            <option value="{{ d.id_dispositivo }}" data-cliente="{{ d.id_cliente_id }}">{{ d.nombre_dispositivo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <hr>
+    <h5 class="fw-bold text-secondary">Productos</h5>
+    <div id="productos-container">
+      <div class="row mb-2 producto-item">
+        <div class="col-md-6">
+          <select name="producto" class="form-select">
+            <option value="">-- Seleccione producto --</option>
+            {% for p in productos %}
+              <option value="{{ p.id_producto }}">{{ p.nombre }} (${{ p.precio_lista }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <input type="number" name="cantidad_producto" class="form-control" value="1" min="1">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="add-producto">➕ Agregar producto</button>
+
+    <hr>
+    <h5 class="fw-bold text-secondary">Servicios</h5>
+    <div id="servicios-container">
+      <div class="row mb-2 servicio-item">
+        <div class="col-md-6">
+          <select name="servicio" class="form-select">
+            <option value="">-- Seleccione servicio --</option>
+            {% for s in servicios %}
+              <option value="{{ s.id_servicio }}">{{ s.nombre }} (${{ s.precio_base }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <input type="number" name="cantidad_servicio" class="form-control" value="1" min="1">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-sm btn-outline-primary mb-3" id="add-servicio">➕ Agregar servicio</button>
+
+    <hr>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label>Descuento ($):</label>
+        <input type="number" name="descuento" class="form-control" step="0.01" min="0" value="0">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label>Validez hasta:</label>
+        <input type="date" name="validez_hasta" class="form-control" min="{{ hoy }}">
+      </div>
+    </div>
+
+    <div class="mt-3 text-end">
+      <button type="submit" class="btn btn-success">Guardar Presupuesto</button>
+      <a href="{% url 'noctis:presupuesto_list' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.getElementById("add-producto").addEventListener("click", function() {
+  const container = document.getElementById("productos-container");
+  const newItem = container.querySelector(".producto-item").cloneNode(true);
+  container.appendChild(newItem);
+});
+
+document.getElementById("add-servicio").addEventListener("click", function() {
+  const container = document.getElementById("servicios-container");
+  const newItem = container.querySelector(".servicio-item").cloneNode(true);
+  container.appendChild(newItem);
+});
+
+const clienteSelect = document.getElementById("presupuesto-cliente");
+const dispositivoSelect = document.getElementById("presupuesto-dispositivo");
+const filtrarDispositivos = () => {
+  const clienteId = clienteSelect.value;
+  Array.from(dispositivoSelect.options).forEach((option, index) => {
+    if (index === 0) return;
+    option.hidden = option.dataset.cliente !== clienteId;
+  });
+  dispositivoSelect.value = "";
+};
+clienteSelect.addEventListener("change", filtrarDispositivos);
+filtrarDispositivos();
+</script>
+{% endblock %}

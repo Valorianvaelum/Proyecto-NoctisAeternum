@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Nueva reserva | Noctis{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4"><div><p class="text-uppercase text-muted small fw-semibold mb-1">Reservas</p><h1 class="h3 mb-0">Nueva reserva</h1></div><a class="btn btn-outline-secondary" href="{% url 'noctis:reservas_list' %}">Volver</a></div>
+<form method="post" class="card border-0 shadow-sm"><div class="card-body p-4">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <fieldset class="mb-4"><legend class="h6 fw-bold">Cliente</legend><div class="d-flex gap-4">
+    <div class="form-check"><input id="modalidad-registrado" class="form-check-input modalidad-cliente" type="radio" name="modalidad_cliente" value="registrado"{% if form.modalidad_cliente.value != "nuevo" %} checked{% endif %}><label class="form-check-label" for="modalidad-registrado">Cliente registrado</label></div>
+    <div class="form-check"><input id="modalidad-nuevo" class="form-check-input modalidad-cliente" type="radio" name="modalidad_cliente" value="nuevo"{% if form.modalidad_cliente.value == "nuevo" %} checked{% endif %}><label class="form-check-label" for="modalidad-nuevo">Cliente nuevo</label></div>
+  </div></fieldset>
+  <section id="cliente-registrado" class="mb-4"><label class="form-label" for="{{ form.cliente.id_for_label }}">Cliente registrado</label>{{ form.cliente }}{% for error in form.cliente.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</section>
+  <section id="cliente-nuevo" class="card bg-light border-0 p-3 mb-4 d-none"><h2 class="h6 fw-bold">Datos del cliente nuevo</h2>{% if cliente_nuevo_form.non_field_errors %}<div class="alert alert-danger py-2">{{ cliente_nuevo_form.non_field_errors }}</div>{% endif %}<div class="row g-3">{% for field in cliente_nuevo_form %}<div class="{% if field.name == 'direccion' %}col-12{% else %}col-md-6{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}</div></section>
+
+  <h2 class="h6 fw-bold">Datos de la reserva</h2><div class="row g-3 mb-4">
+    <div class="col-md-4"><label class="form-label" for="{{ form.origen.id_for_label }}">Origen</label>{{ form.origen }}{% for error in form.origen.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-8"><label class="form-label" for="reserva-producto">Producto relacionado</label><select id="reserva-producto" name="producto" class="form-select"><option value="">-- Sin producto asociado --</option>{% for producto in productos %}<option value="{{ producto.pk }}" data-precio="{{ producto.precio_js }}" data-nombre="{{ producto.nombre }}"{% if form.producto.value == producto.pk|stringformat:"s" %} selected{% endif %}>{{ producto.nombre }} · Disponible {{ producto.stock_disponible }}</option>{% endfor %}</select>{% for error in form.producto.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-6"><label class="form-label" for="{{ form.producto_nombre_snapshot.id_for_label }}">Descripción histórica</label>{{ form.producto_nombre_snapshot }}{% for error in form.producto_nombre_snapshot.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-2"><label class="form-label" for="{{ form.cantidad.id_for_label }}">Cantidad</label>{{ form.cantidad }}{% for error in form.cantidad.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-2"><label class="form-label" for="{{ form.precio_referencia.id_for_label }}">Precio referencia</label>{{ form.precio_referencia }}{% for error in form.precio_referencia.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-2"><label class="form-label" for="{{ form.fecha_limite.id_for_label }}">Fecha límite</label>{{ form.fecha_limite }}{% for error in form.fecha_limite.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-12"><label class="form-label" for="{{ form.observaciones.id_for_label }}">Observaciones</label>{{ form.observaciones }}</div>
+  </div>
+
+  <div class="form-check mb-3">{{ form.con_sena }}<label class="form-check-label" for="{{ form.con_sena.id_for_label }}">Registrar seña</label></div>
+  <section id="datos-sena" class="card bg-light border-0 p-3 mb-4 d-none"><h2 class="h6 fw-bold">Seña</h2><div class="row g-3">
+    <div class="col-md-4"><label class="form-label" for="{{ form.sena_monto.id_for_label }}">Importe</label>{{ form.sena_monto }}{% for error in form.sena_monto.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-4"><label class="form-label" for="{{ form.sena_medio.id_for_label }}">Medio</label>{{ form.sena_medio }}{% for error in form.sena_medio.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-4"><label class="form-label" for="{{ form.sena_referencia.id_for_label }}">Referencia</label>{{ form.sena_referencia }}</div>
+  </div><div id="sena-tarjeta" class="row g-3 mt-1 d-none">
+    <div class="col-md-4"><label class="form-label">Tipo</label>{{ form.sena_tipo_tarjeta }}</div><div class="col-md-4"><label class="form-label">Banco</label>{{ form.sena_banco_emisor }}</div><div class="col-md-4"><label class="form-label">Marca</label>{{ form.sena_marca_tarjeta }}</div><div class="col-md-4"><label class="form-label">Cuotas</label>{{ form.sena_cuotas }}</div><div class="col-md-4"><label class="form-label">Recargo (%)</label>{{ form.sena_porcentaje_recargo }}</div>
+    {% for field in form %}{% if field.name|slice:":5" == "sena_" %}{% for error in field.errors %}{% if field.name != "sena_monto" and field.name != "sena_medio" %}<div class="col-12 text-danger small">{{ field.label }}: {{ error }}</div>{% endif %}{% endfor %}{% endif %}{% endfor %}
+  </div></section>
+  <div class="d-flex justify-content-end"><button class="btn btn-primary" type="submit">Crear reserva</button></div>
+</div></form>
+{% endblock %}
+{% block extra_js %}<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modalidades = document.querySelectorAll('.modalidad-cliente'); const registrado = document.getElementById('cliente-registrado'); const nuevo = document.getElementById('cliente-nuevo');
+  const actualizarCliente = () => { const esNuevo = document.querySelector('.modalidad-cliente:checked')?.value === 'nuevo'; registrado.classList.toggle('d-none', esNuevo); nuevo.classList.toggle('d-none', !esNuevo); registrado.querySelectorAll('select,input').forEach(c => c.disabled = esNuevo); nuevo.querySelectorAll('input,select,textarea').forEach(c => c.disabled = !esNuevo); };
+  modalidades.forEach(c => c.addEventListener('change', actualizarCliente));
+  const producto = document.getElementById('reserva-producto'); const descripcion = document.getElementById('id_producto_nombre_snapshot'); const precio = document.getElementById('id_precio_referencia');
+  producto.addEventListener('change', () => { const opcion = producto.selectedOptions[0]; if (opcion?.value) { descripcion.value = opcion.dataset.nombre; precio.value = opcion.dataset.precio; } });
+  const conSena = document.getElementById('id_con_sena'); const datosSena = document.getElementById('datos-sena'); const medioSena = document.getElementById('id_sena_medio'); const tarjeta = document.getElementById('sena-tarjeta');
+  const actualizarTarjeta = () => { const visible = conSena.checked && medioSena.value === 'Tarjeta'; tarjeta.classList.toggle('d-none', !visible); tarjeta.querySelectorAll('input,select').forEach(c => c.disabled = !visible); };
+  const actualizarSena = () => { datosSena.classList.toggle('d-none', !conSena.checked); datosSena.querySelectorAll('input,select,textarea').forEach(c => c.disabled = !conSena.checked); if (conSena.checked) { conSena.disabled = false; actualizarTarjeta(); } };
+  conSena.addEventListener('change', actualizarSena); medioSena.addEventListener('change', actualizarTarjeta); actualizarCliente(); actualizarSena();
+});
+</script>{% endblock %}

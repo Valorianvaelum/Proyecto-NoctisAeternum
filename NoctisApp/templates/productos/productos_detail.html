@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'noctis:dashboard' %}">Inicio</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'noctis:productos_list' %}">Productos</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Detalle</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow border-0 rounded-3">
+    <div class="card-header bg-gradient text-white">
+      <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Detalle del Producto</h4>
+    </div>
+
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">ID:</dt>
+        <dd class="col-sm-9">{{ producto.id_producto }}</dd>
+
+        <dt class="col-sm-3">Nombre:</dt>
+        <dd class="col-sm-9">{{ producto.nombre }}</dd>
+
+        <dt class="col-sm-3">Proveedor:</dt>
+        <dd class="col-sm-9">{{ producto.id_proveedor.razon_social|default:"—" }}</dd>
+
+        <dt class="col-sm-3">Precio:</dt>
+        <dd class="col-sm-9">$ {{ producto.precio_lista|floatformat:2 }}</dd>
+
+        <dt class="col-sm-3">Stock:</dt>
+        <dd class="col-sm-9">
+          {% if producto.stock > 10 %}
+            <span class="badge bg-success">{{ producto.stock }}</span>
+          {% elif producto.stock > 0 %}
+            <span class="badge bg-warning text-dark">{{ producto.stock }}</span>
+          {% else %}
+            <span class="badge bg-danger">Sin stock</span>
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-3">Descripción:</dt>
+        <dd class="col-sm-9">{{ producto.descripcion|default:"—" }}</dd>
+
+        <dt class="col-sm-3">Estado:</dt>
+        <dd class="col-sm-9">
+          {% if producto.activo %}
+            <span class="badge bg-success">Activo</span>
+          {% else %}
+            <span class="badge bg-danger">Inactivo</span>
+          {% endif %}
+        </dd>
+      </dl>
+    </div>
+
+    <div class="card-footer text-end bg-light">
+      <a href="{% url 'noctis:productos_list' %}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+      </a>
+      <a href="{% url 'noctis:productos_update' producto.pk %}" class="btn violet-btn text-white btn-sm">
+        <i class="bi bi-pencil-square"></i> Editar
+      </a>
+      <a href="{% url 'noctis:productos_stock' producto.pk %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-arrow-left-right"></i> Ajustar stock
+      </a>
+    </div>
+  </div>
+  <div class="card shadow border-0 rounded-3 mt-4">
+    <div class="card-body">
+      <h5>Últimos movimientos</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Stock</th><th>Motivo</th></tr></thead>
+          <tbody>
+          {% for movimiento in producto.movimientos_stock.all|slice:":10" %}
+            <tr><td>{{ movimiento.fecha|date:"d/m/Y H:i" }}</td><td>{{ movimiento.get_tipo_display }}</td><td>{{ movimiento.cantidad }}</td><td>{{ movimiento.stock_anterior }} → {{ movimiento.stock_posterior }}</td><td>{{ movimiento.motivo }}</td></tr>
+          {% empty %}<tr><td colspan="5" class="text-muted">Todavía no hay movimientos registrados.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎨 Estilos -->
+<style>
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.05);
+  }
+
+  dt {
+    font-weight: 600;
+    color: #7a3ee6;
+  }
+
+  .card {
+    border-radius: 12px;
+  }
+</style>
+{% endblock %}

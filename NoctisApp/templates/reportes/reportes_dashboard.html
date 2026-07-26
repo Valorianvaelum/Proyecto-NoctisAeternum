@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Reportes del Sistema</h2>
+
+  <!-- Resumen rápido -->
+  <div class="row text-center">
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 shadow-sm">
+        <h5>Clientes</h5>
+        <p class="display-6">{{ reportes.total_clientes }}</p>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 shadow-sm">
+        <h5>Empleados</h5>
+        <p class="display-6">{{ reportes.total_empleados }}</p>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 shadow-sm">
+        <h5>Productos</h5>
+        <p class="display-6">{{ reportes.total_productos }}</p>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 shadow-sm">
+        <h5>Órdenes</h5>
+        <p class="display-6">{{ reportes.total_ordenes }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card p-3 shadow-sm">
+        <h5>Órdenes (Abiertas vs Cerradas)</h5>
+        <canvas id="ordenesChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3 shadow-sm">
+        <h5>Caja (Ingresos vs Egresos)</h5>
+        <canvas id="cajaChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="card p-3 shadow-sm">
+        <h5>Facturación Total</h5>
+        <canvas id="facturasChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Órdenes
+  new Chart(document.getElementById("ordenesChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Abiertas", "Cerradas"],
+      datasets: [{
+        data: [{{ reportes.ordenes_abiertas }}, {{ reportes.ordenes_cerradas }}],
+        backgroundColor: ["#f6c23e", "#1cc88a"]
+      }]
+    }
+  });
+
+  // Caja
+  new Chart(document.getElementById("cajaChart"), {
+    type: "bar",
+    data: {
+      labels: ["Ingresos", "Egresos", "Saldo"],
+      datasets: [{
+        label: "Monto ($)",
+        data: [{{ reportes.ingresos }}, {{ reportes.egresos }}, {{ reportes.saldo }}],
+        backgroundColor: ["#4e73df", "#e74a3b", "#36b9cc"]
+      }]
+    },
+    options: {
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Facturación
+  new Chart(document.getElementById("facturasChart"), {
+    type: "line",
+    data: {
+      labels: ["Facturas Emitidas"],
+      datasets: [{
+        label: "Total Facturado",
+        data: [{{ reportes.facturacion_total }}],
+        borderColor: "#858796",
+        backgroundColor: "#f8f9fc",
+        fill: true
+      }]
+    }
+  });
+</script>
+{% endblock %}

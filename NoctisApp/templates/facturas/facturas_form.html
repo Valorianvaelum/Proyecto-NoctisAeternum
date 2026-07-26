@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="fw-bold mb-4 text-gradient">
+  {% if form.instance.pk %}
+    <i class="bi bi-pencil-square me-2"></i>Editar Factura
+  {% else %}
+    <i class="bi bi-receipt me-2"></i>Nueva Factura
+  {% endif %}
+</h1>
+
+<div class="card shadow border-0 rounded-3">
+  <div class="card-header bg-gradient text-white fw-semibold">
+    <i class="bi bi-receipt-cutoff me-2"></i>Datos de la Factura
+  </div>
+
+  <div class="card-body">
+
+    <!-- Alerta general de errores -->
+    {% if form.errors %}
+      <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>⚠️ Verifique los datos ingresados:</strong>
+        <ul class="mb-0 mt-2">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-3">
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Cliente</label>
+          {{ form.id_cliente }}
+          {% if form.id_cliente.errors %}
+            <div class="invalid-feedback d-block">{{ form.id_cliente.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Orden de Trabajo</label>
+          {{ form.id_ot }}
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Solicitud de Servicio</label>
+          {{ form.id_solicitud }}
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Punto de Venta</label>
+          {{ form.punto_venta }}
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">N° Comprobante</label>
+          {{ form.nro_comprobante }}
+        </div>
+
+        <div class="col-12">
+          <div class="alert alert-info mb-0">
+            Los productos, servicios, impuestos y total se calcularán desde el origen seleccionado. No pueden cargarse importes manuales.
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'noctis:facturas_list' %}" class="btn btn-outline-secondary">↩ Cancelar</a>
+        <button type="submit" class="btn violet-btn text-white fw-semibold shadow-sm">💾 Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Estilo Noctis -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    color: #fff;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.04);
+  }
+  .form-control, .form-select {
+    border-radius: 10px;
+  }
+  .card {
+    border-radius: 15px;
+  }
+</style>
+
+{% endblock %}

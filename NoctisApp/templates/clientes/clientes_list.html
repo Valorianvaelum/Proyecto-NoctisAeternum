@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'noctis:dashboard' %}">Inicio</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Clientes</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 fw-bold text-gradient"><i class="bi bi-people-fill me-2"></i>Listado de Clientes</h1>
+
+<!-- 🔍 Barra de búsqueda -->
+<form method="get" class="mb-4">
+  <div class="input-group shadow-sm">
+    <input type="text" name="q" value="{{ q }}"
+           class="form-control"
+           placeholder="Buscar por nombre, apellido, DNI, email o teléfono...">
+    <button class="btn violet-btn text-white" type="submit" title="Buscar">
+      <i class="bi bi-search"></i>
+    </button>
+  </div>
+</form>
+
+<!-- ➕ Botón nuevo cliente -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <a href="{% url 'noctis:clientes_create' %}" class="btn violet-btn text-white shadow-sm">
+    <i class="bi bi-person-plus-fill"></i> Nuevo Cliente
+  </a>
+  {% if q %}
+  <a href="{% url 'noctis:clientes_list' %}" class="btn btn-outline-secondary btn-sm">
+    Limpiar búsqueda
+  </a>
+  {% endif %}
+</div>
+
+<!-- 📋 Tabla de clientes -->
+<div class="card shadow border-0 rounded-3">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover mb-0 align-middle">
+        <thead class="text-white" style="background: linear-gradient(90deg, #7a3ee6, #9b59ff);">
+          <tr>
+            <th>ID</th>
+            <th>Apellido</th>
+            <th>Nombre</th>
+            <th>DNI</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cliente in clientes %}
+          <tr class="{% if not cliente.activo %}table-light{% endif %}">
+            <td>{{ cliente.id_cliente }}</td>
+            <td>{{ cliente.apellido }}</td>
+            <td>{{ cliente.nombre }}</td>
+            <td>{{ cliente.dni|default:"—" }}</td>
+            <td>{{ cliente.email|default:"—" }}</td>
+            <td>{{ cliente.telefono|default:"—" }}</td>
+            <td>
+              {% if cliente.activo %}
+                <span class="badge bg-success">Activo</span>
+              {% else %}
+                <span class="badge bg-danger">Inactivo</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <!-- Ver -->
+                <a href="{% url 'noctis:clientes_detail' cliente.pk %}"
+                   class="btn btn-sm btn-icon violet-btn text-white" title="Ver detalles">
+                   <i class="bi bi-eye"></i>
+                </a>
+
+                <!-- Editar -->
+                <a href="{% url 'noctis:clientes_edit' cliente.pk %}"
+                   class="btn btn-sm btn-icon btn-outline-warning" title="Editar cliente">
+                   <i class="bi bi-pencil-square"></i>
+                </a>
+
+                <!-- Alta / Baja -->
+                {% if cliente.activo %}
+                  <form method="post" action="{% url 'noctis:clientes_baja' cliente.pk %}">{% csrf_token %}<button type="submit"
+                     class="btn btn-sm btn-icon violet-btn-warning text-white" title="Dar de baja">
+                     <i class="bi bi-person-dash"></i>
+                  </button></form>
+                {% else %}
+                  <form method="post" action="{% url 'noctis:clientes_alta' cliente.pk %}">{% csrf_token %}<button type="submit"
+                     class="btn btn-sm btn-icon violet-btn text-white" title="Dar de alta">
+                     <i class="bi bi-person-check"></i>
+                  </button></form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-3">
+              No se encontraron clientes.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 📄 Paginación -->
+{% if is_paginated %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?q={{ q }}&page=1">&laquo; Primero</a></li>
+      <li class="page-item"><a class="page-link" href="?q={{ q }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+    {% endif %}
+    <li class="page-item active">
+      <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    </li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?q={{ q }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+      <li class="page-item"><a class="page-link" href="?q={{ q }}&page={{ page_obj.paginator.num_pages }}">Última &raquo;</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+<!-- 🎨 Estilos personalizados -->
+<style>
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.05);
+  }
+  .violet-btn-warning {
+    background: linear-gradient(90deg, #b47fff, #d2a6ff);
+    border: none;
+  }
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .btn-outline-warning {
+    border-color: #ffc107;
+    color: #ffc107;
+  }
+  .btn-outline-warning:hover {
+    background: linear-gradient(90deg, #ffcc33, #ffb347);
+    color: #fff;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+</style>
+{% endblock %}

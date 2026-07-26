@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h1 class="mb-4 fw-bold text-gradient">
+  <i class="bi bi-tools me-2"></i>
+  {% if form.instance.pk %}Editar Solicitud de Servicio{% else %}Nueva Solicitud de Servicio{% endif %}
+</h1>
+
+<div class="card shadow border-0 rounded-3">
+  <div class="card-body">
+    <form method="post" class="needs-validation" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="row g-3">
+        <!-- Cliente -->
+        <div class="col-md-6">
+          <label for="id_cliente" class="form-label fw-semibold">Cliente</label>
+          {{ form.cliente }}
+          {% if form.cliente.errors %}
+            <div class="text-danger small">{{ form.cliente.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Dispositivo -->
+        <div class="col-md-6">
+          <label for="id_dispositivo" class="form-label fw-semibold">Dispositivo</label>
+          {{ form.dispositivo }}
+          {% if form.dispositivo.errors %}
+            <div class="text-danger small">{{ form.dispositivo.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Servicio -->
+        <div class="col-md-6">
+          <label for="id_servicio" class="form-label fw-semibold">Servicio solicitado</label>
+          {{ form.servicio }}
+          {% if form.servicio.errors %}
+            <div class="text-danger small">{{ form.servicio.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Empleado -->
+        <div class="col-md-6">
+          <label for="id_empleado_asignado" class="form-label fw-semibold">Empleado asignado</label>
+          {{ form.empleado_asignado }}
+          {% if form.empleado_asignado.errors %}
+            <div class="text-danger small">{{ form.empleado_asignado.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Estado -->
+        <div class="col-md-6">
+          <label for="id_estado" class="form-label fw-semibold">Estado</label>
+          {{ form.estado }}
+          {% if form.estado.errors %}
+            <div class="text-danger small">{{ form.estado.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Observaciones -->
+        <div class="col-12">
+          <label for="id_observaciones" class="form-label fw-semibold">Observaciones</label>
+          {{ form.observaciones }}
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="d-flex justify-content-between">
+        <a href="{% url 'noctis:solicitudes_list' %}" class="btn btn-outline-secondary">↩ Cancelar</a>
+        <button type="submit" class="btn violet-btn text-white">
+          <i class="bi bi-save me-1"></i> Guardar Solicitud
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 🎨 Estilos -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.05);
+  }
+</style>
+
+<!-- 🔁 Script: recargar dispositivos dinámicamente -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const clienteSelect = document.getElementById("id_cliente");
+  const dispositivoSelect = document.getElementById("id_dispositivo");
+
+  clienteSelect.addEventListener("change", function() {
+    const clienteId = this.value;
+    dispositivoSelect.innerHTML = '<option value="">Cargando dispositivos...</option>';
+    dispositivoSelect.disabled = true;
+
+    if (!clienteId) {
+      dispositivoSelect.innerHTML = '<option value="">-- Seleccione un cliente primero --</option>';
+      dispositivoSelect.disabled = false;
+      return;
+    }
+
+    fetch(`/solicitudes/get_dispositivos/${clienteId}/`)
+      .then(response => response.json())
+      .then(data => {
+        dispositivoSelect.innerHTML = '<option value="">-- Seleccione un dispositivo --</option>';
+        if (data.length === 0) {
+          dispositivoSelect.innerHTML = '<option value="">(Sin dispositivos registrados)</option>';
+        } else {
+          data.forEach(d => {
+            const option = document.createElement("option");
+            option.value = d.id;
+            option.textContent = d.nombre;
+            dispositivoSelect.appendChild(option);
+          });
+        }
+        dispositivoSelect.disabled = false;
+      })
+      .catch(() => {
+        dispositivoSelect.innerHTML = '<option value="">Error al cargar dispositivos</option>';
+        dispositivoSelect.disabled = false;
+      });
+  });
+});
+</script>
+{% endblock %}

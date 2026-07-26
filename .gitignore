@@ -1,0 +1,68 @@
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Pruebas, cobertura y analizadores
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Archivos generados por Django
+staticfiles/
+media/
+uploads/
+
+# Bases y dumps locales
+*.sqlite3
+*.sqlite
+*.db
+*.sql
+*.sql.gz
+*.dump
+*.dmp
+*.mysql
+*.bak
+
+# Logs y temporales
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Capturas y diagnósticos locales
+screenshots/
+captures/
+diagnostics/
+artifacts/
+screenshot*.png
+captura*.png
+diagnostic*.txt
+
+# Editores y sistema operativo
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Assets heredados no utilizados por la interfaz activa
+NoctisApp/static/vendor/

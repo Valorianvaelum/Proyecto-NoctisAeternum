@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-gradient text-white fw-semibold">
+      <i class="bi bi-cash-coin me-2"></i>
+      {% if form.instance.pk %}
+        Editar Caja
+      {% else %}
+        Apertura de Nueva Caja
+      {% endif %}
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a href="{% url 'noctis:caja_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle"></i> Cancelar
+          </a>
+          <button type="submit" class="btn btn-gradient">
+            {% if form.instance.pk %}
+              <i class="bi bi-pencil"></i> Guardar Cambios
+            {% else %}
+              <i class="bi bi-check-circle"></i> Abrir Caja
+            {% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+  }
+  .btn-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    color: #fff !important;
+    font-weight: 600;
+  }
+  .btn-gradient:hover {
+    opacity: 0.9;
+  }
+</style>
+{% endblock %}

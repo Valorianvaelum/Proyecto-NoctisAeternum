@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="fw-bold mb-4 text-gradient">
+  🧾 Detalle de Factura #{{ factura.id_factura }}
+</h1>
+
+<!-- 🔹 Información general -->
+<div class="card shadow border-0 rounded-4 mb-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-receipt-cutoff me-2"></i>Información General
+  </div>
+  <div class="card-body px-4 py-3">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Cliente:</strong> {{ factura.cliente_apellido_comprobante }}, {{ factura.cliente_nombre_comprobante }}</p>
+        <p class="mb-1"><strong>DNI:</strong> {{ factura.cliente_dni_comprobante }}</p>
+        <p class="mb-1"><strong>CUIT:</strong> {{ factura.cliente_cuit_comprobante|default:"—" }}</p>
+        <p class="mb-1"><strong>Correo:</strong> {{ factura.cliente_email_comprobante|default:"—" }}</p>
+        <p class="mb-0"><strong>Teléfono:</strong> {{ factura.cliente_telefono_comprobante|default:"—" }}</p>
+      </div>
+      <div class="col-md-6">
+        <p class="mb-1"><strong>Punto de Venta:</strong> {{ factura.punto_venta }}</p>
+        <p class="mb-1"><strong>N° Comprobante:</strong> {{ factura.nro_comprobante }}</p>
+        <p class="mb-0"><strong>Fecha:</strong> {{ factura.fecha|date:"d/m/Y H:i" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🔹 Origen -->
+<div class="card shadow border-0 rounded-4 mb-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-diagram-3 me-2"></i>Origen de la Factura
+  </div>
+  <div class="card-body px-4 py-3">
+    {% if factura.reserva_origen %}
+      <p class="mb-0"><strong>Reserva de origen:</strong> <a href="{% url 'noctis:reservas_detail' factura.reserva_origen.pk %}">#{{ factura.reserva_origen.pk }}</a></p>
+    {% elif factura.id_ot %}
+      <p class="mb-1"><strong>Orden de Trabajo:</strong> #{{ factura.id_ot.id_ot }}</p>
+      <p class="mb-0"><strong>Diagnóstico:</strong> {{ factura.id_ot.diagnostico|default:"Sin descripción" }}</p>
+    {% elif factura.id_solicitud %}
+      <p class="mb-1"><strong>Solicitud de Servicio:</strong> #{{ factura.id_solicitud.id_solicitud }}</p>
+      <p class="mb-0"><strong>Detalle:</strong> {{ factura.id_solicitud.observaciones|default:"Sin detalle" }}</p>
+    {% elif factura.id_presupuesto %}
+      <p class="mb-0"><strong>Presupuesto de origen:</strong> #{{ factura.id_presupuesto.id_presupuesto }}</p>
+    {% else %}
+      <p class="fst-italic text-muted mb-0">Factura generada como venta directa.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 🔹 Ítems de productos -->
+{% if factura.items_producto.exists %}
+<div class="card shadow border-0 rounded-4 mb-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-box-seam me-2"></i>Productos Facturados
+  </div>
+  <div class="card-body px-4 py-3">
+    <table class="table table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Descripción</th>
+          <th class="text-center">Cantidad</th>
+          <th class="text-center">Precio Unitario</th>
+          <th class="text-end">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in factura.items_producto.all %}
+        <tr>
+          <td>{{ item.descripcion|default:item.id_producto.nombre }}</td>
+          <td class="text-center">{{ item.cantidad }}</td>
+          <td class="text-center">$ {{ item.precio_unitario|floatformat:2 }}</td>
+          <td class="text-end fw-semibold">$ {{ item.subtotal|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- 🔹 Ítems de servicios -->
+{% if factura.items_servicio.exists %}
+<div class="card shadow border-0 rounded-4 mb-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-wrench-adjustable me-2"></i>Servicios Facturados
+  </div>
+  <div class="card-body px-4 py-3">
+    <table class="table table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Descripción</th>
+          <th class="text-center">Cantidad</th>
+          <th class="text-center">Precio Unitario</th>
+          <th class="text-end">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in factura.items_servicio.all %}
+        <tr>
+          <td>{{ item.descripcion|default:item.id_servicio.nombre }}</td>
+          <td class="text-center">{{ item.cantidad }}</td>
+          <td class="text-center">$ {{ item.precio_unitario|floatformat:2 }}</td>
+          <td class="text-end fw-semibold">$ {{ item.subtotal|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- 🔹 Totales -->
+<div class="card shadow border-0 rounded-4 mb-4">
+  <div class="card-header bg-gradient text-white fw-semibold py-3 px-4">
+    <i class="bi bi-cash-coin me-2"></i>Resumen de Montos
+  </div>
+  <div class="card-body px-4 py-3">
+    <div class="row">
+      <div class="col-md-4">
+        <p><strong>Subtotal:</strong> $ {{ factura.subtotal|floatformat:2 }}</p>
+        {% if factura.descuento %}<p><strong>Descuento:</strong> -$ {{ factura.descuento|floatformat:2 }}</p>{% endif %}
+      </div>
+      <div class="col-md-4">
+        <p><strong>Impuestos:</strong> $ {{ factura.impuestos|floatformat:2 }}</p>
+      </div>
+      <div class="col-md-4">
+        <p><strong>Total:</strong> <span class="fw-bold text-success">$ {{ factura.total|floatformat:2 }}</span></p>
+      </div>
+    </div>
+    <p class="mb-0"><strong>Estado:</strong>
+      {% if factura.estado|lower == "pagada" %}
+        <span class="badge bg-success-subtle text-success border border-success">Pagada</span>
+      {% elif factura.estado|lower == "pendiente" %}
+        <span class="badge bg-warning-subtle text-warning border border-warning">Pendiente</span>
+      {% elif factura.estado|lower == "anulada" %}
+        <span class="badge bg-danger-subtle text-danger border border-danger">Anulada</span>
+      {% else %}
+        <span class="badge bg-secondary-subtle text-secondary border border-secondary">{{ factura.estado }}</span>
+      {% endif %}
+    </p>
+    <hr>
+    <p class="mb-1"><strong>Pagado:</strong> $ {{ factura.total_pagado|floatformat:2 }}</p>
+    <p class="mb-0"><strong>Saldo pendiente:</strong> $ {{ factura.saldo_pendiente|floatformat:2 }}</p>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+  <div class="card-header bg-light fw-semibold">Historial de pagos</div>
+  <div class="card-body p-0 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Fecha</th><th>Medio y detalle</th><th>Referencia</th><th class="text-end">Monto</th></tr></thead>
+      <tbody>
+      {% for pago in factura.pagos.all %}
+        <tr>
+          <td>{{ pago.fecha|date:"d/m/Y H:i" }}</td>
+          <td>
+            {{ pago.medio }}
+            {% if pago.medio == "Tarjeta" and pago.tiene_datos_tarjeta %}
+              <div class="small text-muted">
+                {{ pago.get_tipo_tarjeta_display }} · {{ pago.get_banco_emisor_display }} · {{ pago.get_marca_tarjeta_display }} ·
+                {{ pago.cuotas }} cuota{{ pago.cuotas|pluralize }} · recargo {{ pago.porcentaje_recargo|floatformat:2 }}%
+              </div>
+            {% endif %}
+          </td>
+          <td>{{ pago.referencia|default:"—" }}</td>
+          <td class="text-end">
+            {% if pago.medio == "Tarjeta" and pago.tiene_datos_tarjeta %}
+              <span class="d-block">Cobrado: ${{ pago.total_cobrado|floatformat:2 }}</span>
+              <small class="text-muted">Base: ${{ pago.importe_base|floatformat:2 }}</small>
+            {% else %}
+              ${{ pago.monto|floatformat:2 }}
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Todavía no hay pagos registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 🔹 Acciones -->
+<div class="d-flex justify-content-between">
+  <a href="{% url 'noctis:facturas_list' %}" class="btn btn-outline-secondary">
+    ↩ Volver al Listado
+  </a>
+  <div class="d-flex gap-2">
+    {% if factura.estado != "anulada" and factura.saldo_pendiente > 0 %}
+    <a href="{% url 'noctis:factura_pago' factura.id_factura %}" class="btn btn-success shadow-sm">Registrar pago</a>
+    {% endif %}
+    <a href="{% url 'noctis:factura_pdf' factura.id_factura %}"
+       class="btn violet-btn text-white shadow-sm">
+      📄 Exportar PDF
+    </a>
+  </div>
+</div>
+
+<!-- 🎨 Estilo Noctis -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    color: #fff;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.04);
+  }
+  .card {
+    border-radius: 15px;
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}

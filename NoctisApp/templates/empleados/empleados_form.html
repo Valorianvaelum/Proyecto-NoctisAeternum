@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h1 class="fw-bold mb-4 text-gradient">
+  {% if form.instance.pk %}
+    <i class="bi bi-pencil-square me-2"></i>Editar Empleado
+  {% else %}
+    <i class="bi bi-person-plus-fill me-2"></i>Nuevo Empleado
+  {% endif %}
+</h1>
+
+<div class="card shadow border-0 rounded-3">
+  <div class="card-header bg-gradient text-white fw-semibold">
+    <i class="bi bi-person-badge me-2"></i>Datos del Empleado
+  </div>
+  <div class="card-body">
+
+    {% if form.errors %}
+      <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>⚠️ Verifique los datos ingresados:</strong>
+        <ul class="mb-0 mt-2">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ field.errors|join:", " }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'noctis:empleados_list' %}" class="btn btn-outline-secondary">↩ Cancelar</a>
+        <button type="submit" class="btn violet-btn text-white">💾 Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bg-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    color: #fdfdfd;
+  }
+  .violet-btn {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    border: none;
+    transition: 0.3s ease;
+  }
+  .violet-btn:hover {
+    background: linear-gradient(90deg, #8f5fff, #b285ff);
+    transform: scale(1.04);
+  }
+</style>
+{% endblock %}

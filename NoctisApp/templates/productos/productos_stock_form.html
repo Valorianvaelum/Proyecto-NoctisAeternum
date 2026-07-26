@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ajustar stock | Noctis{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Inventario de productos</span>
+    <h1>Ajustar stock</h1>
+    <p>{{ producto.nombre }} · Existencia actual: <strong>{{ producto.stock }}</strong></p>
+  </div>
+</div>
+<form method="post" class="surface form-shell">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
+  <div class="form-actions">
+    <a class="btn btn-outline-secondary" href="{% url 'noctis:productos_detail' producto.pk %}">Cancelar</a>
+    <button class="btn btn-primary" type="submit">Registrar movimiento</button>
+  </div>
+</form>
+{% endblock %}

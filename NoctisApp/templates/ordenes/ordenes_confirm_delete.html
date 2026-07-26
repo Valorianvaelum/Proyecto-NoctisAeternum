@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'noctis:dashboard' %}">Inicio</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'noctis:ordenes_list' %}">Órdenes de Trabajo</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Eliminar Orden</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow border-0 rounded-4">
+    <div class="card-body text-center py-5">
+      <h2 class="fw-bold text-gradient mb-4">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Confirmar eliminación
+      </h2>
+
+      <p class="fs-5">
+        ¿Estás seguro de que deseas eliminar la <strong>Orden de Trabajo #{{ object.id_ot }}</strong>?
+      </p>
+      <p class="text-muted mb-4">
+        Esta acción no se puede deshacer y eliminará permanentemente el registro.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          <button type="submit" class="btn violet-btn-danger text-white px-4">
+            <i class="bi bi-trash3-fill me-1"></i> Sí, eliminar
+          </button>
+          <a href="{% url 'noctis:ordenes_list' %}" class="btn btn-outline-secondary px-4">
+            <i class="bi bi-x-circle me-1"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #7a3ee6, #9b59ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .violet-btn-danger {
+    background: linear-gradient(90deg, #c63b5e, #e15f76);
+    border: none;
+    transition: 0.3s ease;
+  }
+
+  .violet-btn-danger:hover {
+    background: linear-gradient(90deg, #e15f76, #f4878c);
+    transform: scale(1.05);
+  }
+</style>
+{% endblock %}

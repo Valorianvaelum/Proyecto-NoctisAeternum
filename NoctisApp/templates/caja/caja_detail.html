@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold text-gradient mb-3">Caja: {{ caja.nombre }}</h2>
+  <p><strong>Responsable:</strong> {{ caja.usuario_responsable.username }}</p>
+  <p><strong>Fecha de apertura:</strong> {{ caja.fecha_apertura|date:"d/m/Y H:i" }}</p>
+
+  {% if caja.habilitada %}
+    <span class="badge bg-success">Abierta</span>
+  {% else %}
+    <span class="badge bg-secondary">Cerrada</span>
+    <p><strong>Fecha de cierre:</strong> {{ caja.fecha_cierre|date:"d/m/Y H:i" }}</p>
+  {% endif %}
+
+  <hr>
+
+  <div class="row text-center mb-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm py-3">
+        <h6 class="text-muted">💰 Ingresos</h6>
+        <h4 class="fw-bold text-success">${{ ingresos }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm py-3">
+        <h6 class="text-muted">💸 Egresos</h6>
+        <h4 class="fw-bold text-danger">${{ egresos }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm py-3">
+        <h6 class="text-muted">🧾 Saldo Final</h6>
+        <h4 class="fw-bold text-primary">${{ saldo_final }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Movimientos registrados</h5>
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+<table class="table table-sm align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Fecha</th>
+      <th>Tipo</th>
+      <th>Concepto</th>
+      <th>Monto</th>
+      <th>Empleado</th>
+      <th>Saldo Resultante</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in movimientos %}
+    <tr>
+      <td>{{ m.fecha|date:"d/m/Y H:i" }}</td>
+      <td>
+        {% if m.tipo == "ingreso" %}
+          <span class="badge bg-success">Ingreso</span>
+        {% elif m.tipo == "egreso" %}
+          <span class="badge bg-danger">Egreso</span>
+        {% else %}
+          <span class="badge bg-secondary">Ajuste</span>
+        {% endif %}
+      </td>
+      <td>{{ m.descripcion }}</td>
+      <td>${{ m.monto }}</td>
+      <td>
+        {% if m.empleado %}
+          {{ m.empleado.apellido }}, {{ m.empleado.nombre }}
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+      <td class="fw-semibold text-primary">${{ m.saldo_resultante }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" class="text-center text-muted">Sin movimientos registrados.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+  <div class="mt-3">
+    <a href="{% url 'noctis:caja_list' %}" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+  </div>
+</div>
+{% endblock %}
